@@ -30,7 +30,7 @@ Installazione globale:
 .\scripts\installa-opencode.ps1
 ```
 
-Lo script copia skill, comandi e agenti in `~/.config/opencode` e inserisce o aggiorna un blocco delimitato in `~/.config/opencode/AGENTS.md` con linee guida e convenzione commit. Il resto del file non viene toccato.
+Lo script copia il plugin OpenCode in `~/.config/opencode/plugins/team-workflow` (visibile in `/plugins` e `opencode plugin list`), le skill, i comandi e gli agenti in `~/.config/opencode`. Il plugin inietta linee guida e convenzione commit nel contesto di ogni sessione e rimuove il vecchio blocco delimitato da `AGENTS.md` se presente.
 
 Comandi disponibili: `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
 

@@ -52,6 +52,17 @@ function fileAttesi(target) {
   }
   mappa.set(`adapters/${target}/rules/GUIDELINES.md`, leggi('core/rules/GUIDELINES.md'))
   mappa.set(`adapters/${target}/rules/commit-convention.md`, leggi('core/rules/commit-convention.md'))
+  if (target === 'opencode') {
+    // Il plugin OpenCode legge le regole dalla propria cartella dentro plugins/.
+    mappa.set(
+      'adapters/opencode/plugin/team-workflow/rules/GUIDELINES.md',
+      leggi('core/rules/GUIDELINES.md'),
+    )
+    mappa.set(
+      'adapters/opencode/plugin/team-workflow/rules/commit-convention.md',
+      leggi('core/rules/commit-convention.md'),
+    )
+  }
   return mappa
 }
 
@@ -84,9 +95,11 @@ for (const target of ['claude', 'opencode']) {
         problemi++
       }
     }
-    const generati = ['skills', 'commands', 'agents', 'rules'].flatMap((cartella) =>
-      elencaFile(`adapters/${target}/${cartella}`),
-    )
+    const cartelleGenerate =
+      target === 'opencode'
+        ? ['skills', 'commands', 'agents', 'rules', 'plugin/team-workflow/rules']
+        : ['skills', 'commands', 'agents', 'rules']
+    const generati = cartelleGenerate.flatMap((cartella) => elencaFile(`adapters/${target}/${cartella}`))
     for (const percorso of generati) {
       if (!attesi.has(percorso)) {
         console.error(`EXTRA: ${percorso}`)
@@ -96,6 +109,12 @@ for (const target of ['claude', 'opencode']) {
   } else {
     for (const cartella of ['skills', 'commands', 'agents', 'rules']) {
       rmSync(join(radice, 'adapters', target, cartella), { recursive: true, force: true })
+    }
+    if (target === 'opencode') {
+      rmSync(join(radice, 'adapters', 'opencode', 'plugin', 'team-workflow', 'rules'), {
+        recursive: true,
+        force: true,
+      })
     }
     for (const [percorso, contenuto] of attesi) {
       const assoluto = join(radice, percorso)

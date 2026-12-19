@@ -35,7 +35,12 @@ Il plugin inietta le linee guida globali a ogni avvio sessione tramite hook `Ses
 .\scripts\installa-opencode.ps1
 ```
 
-Lo script copia skill, comandi e agenti in `~/.config/opencode` e aggiorna un blocco delimitato in `~/.config/opencode/AGENTS.md` con linee guida e convenzione commit, senza toccare il resto del file. Comandi disponibili: `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
+Lo script installa:
+- il plugin OpenCode in `~/.config/opencode/plugins/team-workflow`, visibile in `/plugins` e in `opencode plugin list`, che inietta le linee guida globali nel contesto di ogni sessione;
+- skill, comandi e agenti in `~/.config/opencode`;
+- rimuove l'eventuale vecchio blocco `team-workflow` da `AGENTS.md`, ora non più necessario.
+
+Comandi disponibili: `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
 
 ## Struttura del repository
 
@@ -51,7 +56,7 @@ Lo script copia skill, comandi e agenti in `~/.config/opencode` e aggiorna un bl
 | `core/rules/commit-convention.md` | Convenzione commit del plugin |
 | `core/templates/` | Template interni usati dal workflow, non configurazione progetto |
 | `adapters/claude/` | Plugin Claude CLI: manifest, hook, skill, comandi, agenti generati |
-| `adapters/opencode/` | File OpenCode CLI: skill, comandi, agenti generati |
+| `adapters/opencode/` | Adattatore OpenCode CLI con plugin reale in `plugin/team-workflow` e file generati |
 | `adapters/README.md` | Installazione e manutenzione degli adattatori |
 | `.claude-plugin/marketplace.json` | Marketplace Claude CLI del repository |
 | `scripts/sincronizza-adattatori.mjs` | Genera e verifica gli adattatori da `core/` |
