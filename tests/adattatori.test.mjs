@@ -72,10 +72,24 @@ test('gli adattatori espongono skill, comandi e agenti con il formato giusto', (
   }
 })
 
+test('il plugin OpenCode è un pacchetto reale con id e hook contesto', async () => {
+  const pacchetto = JSON.parse(leggi('adapters/opencode/plugin/team-workflow/package.json'))
+  assert.equal(pacchetto.name, 'team-workflow')
+  assert.equal(pacchetto.type, 'module')
+  const modulo = await import(`../adapters/opencode/plugin/team-workflow/index.js?test=${Date.now()}`)
+  assert.equal(modulo.default.id, 'team-workflow')
+  assert.equal(typeof modulo.default.setup, 'function')
+  const sorgente = leggi('adapters/opencode/plugin/team-workflow/index.js')
+  assert.match(sorgente, /session\.hook\('context'/)
+  assert.match(sorgente, /GUIDELINES\.md/)
+  assert.ok(existsSync(join(radice, 'adapters/opencode/plugin/team-workflow/rules/GUIDELINES.md')))
+})
+
 test('gli installer esistono e gestiscono i percorsi globali', () => {
   assert.match(leggi('scripts/installa-claude.ps1'), /team-workflow@team-workflow/)
   const opencode = leggi('scripts/installa-opencode.ps1')
   assert.match(opencode, /\.config\\opencode/)
+  assert.match(opencode, /'plugins'\) 'team-workflow'/)
   assert.match(opencode, /team-workflow:begin/)
   assert.match(opencode, /team-workflow:end/)
 })

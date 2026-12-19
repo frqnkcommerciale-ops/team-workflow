@@ -14,7 +14,7 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il v
 - Comandi condivisi `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
 - Agenti condivisi `team-reviewer` e `team-verifier`.
 - Adattatore Claude CLI con manifest plugin, marketplace, hook `SessionStart` che inietta le linee guida, skill, comandi e agenti.
-- Adattatore OpenCode CLI con installer globale, skill, comandi, agenti e blocco linee guida in `AGENTS.md`.
+- Adattatore OpenCode CLI con plugin reale `team-workflow` in `plugins/team-workflow`, installer globale, skill, comandi e agenti.
 - Script `sincronizza-adattatori.mjs` per generare e verificare gli adattatori dal nucleo.
 - Test automatici del nucleo e degli adattatori con Node.js.
 
@@ -23,3 +23,6 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il v
 - Rilevamento automatico del progetto in `team-workflow` e nelle linee guida globali.
 - Rimossi template `AGENTS.md` e `CONTRIBUTING.md` per progetto.
 - Template pull request esteso con verifica, sicurezza, migrazioni e documentazione.
+
+### Corretto
+- Plugin OpenCode installato come pacchetto reale in `plugins/team-workflow`, visibile in `/plugins` e `opencode plugin list`; linee guida iniettate nel contesto sessione invece che in `AGENTS.md`.
