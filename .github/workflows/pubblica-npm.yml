@@ -1,0 +1,49 @@
+# Pubblica il pacchetto su npm quando viene pubblicata una release GitHub.
+name: Pubblica su npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-${{ github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Prepara Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Verifica versione e tag
+        if: github.event_name == 'release'
+        run: |
+          versione=$(node -p "require('./package.json').version")
+          if [ "v${versione}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Il tag ${GITHUB_REF_NAME} non corrisponde alla versione ${versione} di package.json." >&2
+            exit 1
+          fi
+
+      - name: Esegui test e controllo adattatori
+        run: |
+          npm test
+          npm run sync -- --check
+
+      - name: Pubblica su npm
+        # I test sono già stati eseguiti prima di esporre il token; --ignore-scripts
+        # evita che il lifecycle di npm rilanci script con NODE_AUTH_TOKEN nell'ambiente.
+        run: npm publish --provenance --access public --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

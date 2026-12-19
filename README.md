@@ -7,14 +7,20 @@ Plugin globale di workflow per **Claude CLI** e **OpenCode CLI**. Installi una v
 Requisiti: Node.js 18 o superiore; Claude CLI e/o OpenCode CLI.
 
 ```powershell
-npx github:frqnkcommerciale-ops/team-workflow install
+npx team-workflow install
 ```
 
 Il comando installa il plugin in OpenCode e in Claude CLI, rilevando i CLI presenti. Per scegliere un solo CLI:
 
 ```powershell
-npx github:frqnkcommerciale-ops/team-workflow install --target opencode
-npx github:frqnkcommerciale-ops/team-workflow install --target claude
+npx team-workflow install --target opencode
+npx team-workflow install --target claude
+```
+
+In alternativa, senza passare dal registro npm:
+
+```powershell
+npx github:frqnkcommerciale-ops/team-workflow install
 ```
 
 Opzioni:
@@ -25,20 +31,20 @@ Opzioni:
 | `--opencode-dir` | `~/.config/opencode` | Cartella di configurazione OpenCode |
 | `--claude-source` | `frqnkcommerciale-ops/team-workflow` | Sorgente marketplace Claude |
 
-Dopo la pubblicazione su npm lo stesso comando è disponibile anche come `npx team-workflow install`.
+Pacchetto npm: [`team-workflow`](https://www.npmjs.com/package/team-workflow).
 
 ## Cosa installa
 
 ### Claude CLI
-- Plugin `team-workflow` con hook `SessionStart`: le linee guida globali entrano nel contesto di ogni sessione.
+- Plugin `team-workflow` con hook `SessionStart`, `UserPromptExpansion` e `UserPromptSubmit`: ogni sessione parte disattivata, `/team-workflow:team-toggle` attiva o disattiva le linee guida globali nella sessione corrente.
 - Skill `team-workflow` e `team-debug`.
-- Comandi `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`.
+- Comandi `/team-workflow:team-toggle`, `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`.
 - Agenti `team-workflow:team-reviewer` e `team-workflow:team-verifier`.
 
 ### OpenCode CLI
 - Plugin `team-workflow` in `~/.config/opencode/plugins/team-workflow`, visibile in `/plugins` e in `opencode plugin list`.
 - Skill `team-workflow` e `team-debug`.
-- Comandi `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
+- Comandi `/team-toggle`, `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
 - Agenti `team-reviewer` e `team-verifier`.
 
 ### Pulizia automatica
@@ -72,4 +78,8 @@ npm test
 npm run sync -- --check
 ```
 
-`core/` è la fonte unica; dopo ogni modifica esegui `npm run sync` per rigenerare gli adattatori. Dettagli in [`adapters/README.md`](adapters/README.md). Rilascio in [`docs/release.md`](docs/release.md).
+`core/` è la fonte unica; dopo ogni modifica esegui `npm run sync` per rigenerare gli adattatori. Dettagli in [`adapters/README.md`](adapters/README.md). Rilascio, configurazione di `NPM_TOKEN` e deploy npm in [`docs/release.md`](docs/release.md).
+
+## Licenza
+
+Distribuito con licenza [MIT](LICENSE).

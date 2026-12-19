@@ -65,6 +65,15 @@ function fileAttesi(target) {
       leggi('core/rules/commit-convention.md'),
     )
   }
+  // La versione del pacchetto npm è la fonte unica anche per i manifest degli adattatori.
+  const versione = JSON.parse(leggi('package.json')).version
+  const manifest =
+    target === 'claude'
+      ? 'adapters/claude/.claude-plugin/plugin.json'
+      : 'adapters/opencode/plugin/team-workflow/package.json'
+  const datiManifest = JSON.parse(leggi(manifest))
+  datiManifest.version = versione
+  mappa.set(manifest, `${JSON.stringify(datiManifest, null, 2)}\n`)
   return mappa
 }
 
