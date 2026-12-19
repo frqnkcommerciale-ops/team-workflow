@@ -26,9 +26,9 @@ Oppure dall'ultima versione locale del repository:
 ```
 
 Il plugin fornisce:
-- hook `SessionStart` che inietta `GUIDELINES.md` e `commit-convention.md` in ogni sessione;
+- Hook `SessionStart` che parte disattivato, `/team-workflow:team-toggle` per attivare o disattivare la sessione, hook `UserPromptExpansion` e `UserPromptSubmit` per iniettare `GUIDELINES.md` e `commit-convention.md` solo a sessione attiva;
 - skill `team-workflow` e `team-debug`;
-- comandi `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`;
+- comandi `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`, `/team-workflow:team-toggle`;
 - agenti `team-workflow:team-reviewer` e `team-workflow:team-verifier`.
 
 ## OpenCode CLI
@@ -39,9 +39,9 @@ Installazione manuale equivalente:
 .\scripts\installa-opencode.ps1
 ```
 
-Lo script copia il plugin OpenCode in `~/.config/opencode/plugins/team-workflow` (visibile in `/plugins` e `opencode plugin list`), le skill, i comandi e gli agenti in `~/.config/opencode`. Il plugin inietta linee guida e convenzione commit nel contesto di ogni sessione e rimuove il vecchio blocco delimitato da `AGENTS.md` se presente.
+Lo script copia il plugin OpenCode in `~/.config/opencode/plugins/team-workflow` (visibile in `/plugins` e `opencode plugin list`), le skill, i comandi e gli agenti in `~/.config/opencode`. Il plugin parte disattivato in ogni sessione e registra il comando nativo `/team-toggle` che aggiunge o rimuove linee guida e convenzione commit dalla sessione corrente.
 
-Comandi disponibili: `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
+Comandi disponibili: `/team-toggle`, `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
 
 ## Sviluppo
 

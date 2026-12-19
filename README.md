@@ -49,6 +49,7 @@ Dopo la pubblicazione su npm lo stesso comando è disponibile anche come `npx te
 
 | Comando OpenCode | Comando Claude CLI | Uso |
 | --- | --- | --- |
+| `/team-toggle` | `/team-workflow:team-toggle` | Attiva o disattiva Team Workflow nella sessione corrente |
 | `/team-plan` | `/team-workflow:team-plan` | Pianifica in slice piccoli senza modificare file |
 | `/team-prd` | `/team-workflow:team-prd` | Crea PRD breve e flusso utente |
 | `/team-debug` | `/team-workflow:team-debug` | Avvia il debug sistematico |
@@ -57,7 +58,9 @@ Dopo la pubblicazione su npm lo stesso comando è disponibile anche come `npx te
 
 ## Come funziona
 
-- All'inizio di ogni attività l'agente rileva stack, comandi, struttura e convenzioni dal repository.
+- Ogni sessione parte con Team Workflow **disattivato**.
+- Esegui `/team-toggle` per attivare le linee guida nella sessione corrente; eseguilo di nuovo per disattivarle.
+- All'inizio di ogni attività attiva, l'agente rileva stack, comandi, struttura e convenzioni dal repository.
 - Guideline globali: validazione, PRD, flusso utente, pianificazione, implementazione, debug, verifica, revisione, commit e PR.
 - Regole fisse: commenti e commit in italiano, sicurezza dei dati, backup prima di operazioni distruttive, controllo costi.
 - Nessuna configurazione richiesta nel progetto; eventuali `README` o `AGENTS.md` esistenti sono letti come contesto.

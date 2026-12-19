@@ -1,9 +1,11 @@
-// Plugin OpenCode CLI Team Workflow: iniezione delle linee guida globali nel contesto di ogni sessione.
+// Plugin OpenCode CLI Team Workflow: comando /team-toggle per attivare o disattivare le linee guida nella sessione corrente.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const radice = dirname(fileURLToPath(import.meta.url))
+const chiaveIstruzione = 'team-workflow'
+const sessioniAttive = new Set()
 
 /** Composizione del testo di contesto globale letto dai file del plugin. */
 function leggiContesto() {
@@ -17,15 +19,57 @@ function leggiContesto() {
   ].join('\n\n')
 }
 
+/** Estrazione delle voci dal risultato di instructions.entry.list, indipendentemente dalla forma. */
+function vociIstruzioni(risultato) {
+  if (Array.isArray(risultato)) return risultato
+  if (Array.isArray(risultato?.entries)) return risultato.entries
+  if (Array.isArray(risultato?.items)) return risultato.items
+  if (Array.isArray(risultato?.instructions)) return risultato.instructions
+  return []
+}
+
+/** Controllo della presenza dell'istruzione Team Workflow per una sessione. */
+async function istruzionePresente(ctx, sessionID) {
+  const entries = ctx?.session?.instructions?.entry
+  if (entries?.list) {
+    try {
+      const voci = vociIstruzioni(await entries.list({ sessionID }))
+      return voci.some((voce) => (voce?.key ?? voce?.name) === chiaveIstruzione)
+    } catch {
+      // In caso di errore dell'API si usa lo stato in memoria come fallback.
+    }
+  }
+  return sessioniAttive.has(sessionID)
+}
+
 export default {
   id: 'team-workflow',
   async setup(ctx) {
-    // Il contesto viene letto una volta al caricamento del plugin e inserito nel prompt di sistema.
-    const contesto = leggiContesto()
-    if (ctx?.session?.hook) {
-      await ctx.session.hook('context', (event) => {
-        event.system.push({ type: 'text', text: contesto })
+    if (!ctx?.command?.transform) return
+    await ctx.command.transform((editor) => {
+      editor.add({
+        name: 'team-toggle',
+        description: 'Attiva o disattiva Team Workflow nella sessione corrente',
+        execute: async ({ sessionID }) => {
+          const entries = ctx?.session?.instructions?.entry
+          const attiva = await istruzionePresente(ctx, sessionID)
+          if (attiva) {
+            if (entries?.remove) await entries.remove({ sessionID, key: chiaveIstruzione })
+            sessioniAttive.delete(sessionID)
+            if (ctx?.session?.synthetic) {
+              await ctx.session.synthetic({ sessionID, text: 'Team Workflow: OFF' })
+            }
+          } else {
+            if (entries?.put) {
+              await entries.put({ sessionID, key: chiaveIstruzione, value: leggiContesto() })
+            }
+            sessioniAttive.add(sessionID)
+            if (ctx?.session?.synthetic) {
+              await ctx.session.synthetic({ sessionID, text: 'Team Workflow: ON' })
+            }
+          }
+        },
       })
-    }
+    })
   },
 }
