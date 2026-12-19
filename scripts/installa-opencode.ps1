@@ -7,8 +7,6 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $origine = (Resolve-Path (Join-Path $PSScriptRoot '..\adapters\opencode')).Path
-$inizio = '<!-- team-workflow:begin -->'
-$fine = '<!-- team-workflow:end -->'
 
 foreach ($cartella in @('skills', 'commands', 'agents', 'plugins')) {
     New-Item -ItemType Directory -Force (Join-Path $ConfigDir $cartella) | Out-Null
@@ -29,21 +27,5 @@ foreach ($skill in Get-ChildItem (Join-Path $origine 'skills') -Directory) {
 # Sincronizza comandi e agenti.
 Copy-Item -Force (Join-Path $origine 'commands\*.md') (Join-Path $ConfigDir 'commands')
 Copy-Item -Force (Join-Path $origine 'agents\*.md') (Join-Path $ConfigDir 'agents')
-
-# Le linee guida ora sono iniettate dal plugin OpenCode: rimuove il vecchio blocco globale se presente.
-$fileAgents = Join-Path $ConfigDir 'AGENTS.md'
-if (Test-Path $fileAgents) {
-    $testo = Get-Content -Raw -Encoding UTF8 $fileAgents
-    $regex = '(?s)\s*' + [regex]::Escape($inizio) + '.*?' + [regex]::Escape($fine)
-    if ($testo -match $regex) {
-        $nuovo = ([regex]::Replace($testo, $regex, '')).TrimEnd() + "`n"
-        [System.IO.File]::WriteAllText($fileAgents, $nuovo, [System.Text.UTF8Encoding]::new($false))
-    }
-}
-
-$vecchiaSkill = Join-Path $ConfigDir 'skills\company-workflow'
-if (Test-Path $vecchiaSkill) {
-    Write-Warning "Trovata la vecchia skill $vecchiaSkill : rimuovila se non serve più."
-}
 
 Write-Host "Plugin Team Workflow installato in OpenCode: $ConfigDir"

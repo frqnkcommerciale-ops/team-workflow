@@ -1,6 +1,6 @@
-# Rilascio
+# Rilascio e pubblicazione npm
 
-Il repository usa il versionamento semantico (`X.Y.Z`), i tag Git con prefisso `v` (per esempio `v0.1.0`) e la pubblicazione automatica su npm tramite GitHub Actions.
+Il repository usa il versionamento semantico (`X.Y.Z`), i tag Git con prefisso `v` (per esempio `v0.1.0`) e la pubblicazione automatica su npm tramite GitHub Actions. Ogni push su `main` e ogni pull request verso `main` vengono verificati dal workflow `Verifica`.
 
 ## Configurazione una volta sola
 

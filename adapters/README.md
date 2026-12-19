@@ -28,6 +28,7 @@ Oppure dall'ultima versione locale del repository:
 ```
 
 Il plugin fornisce:
+
 - Hook `SessionStart` che parte disattivato, `/team-workflow:team-toggle` per attivare o disattivare la sessione, hook `UserPromptExpansion` e `UserPromptSubmit` per iniettare `GUIDELINES.md` e `commit-convention.md` solo a sessione attiva;
 - skill `team-workflow` e `team-debug`;
 - comandi `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`, `/team-workflow:team-toggle`;
@@ -47,9 +48,10 @@ Comandi disponibili: `/team-toggle`, `/team-plan`, `/team-prd`, `/team-debug`, `
 
 ## Sviluppo
 
-Dopo ogni modifica a `core/`:
+Dopo ogni modifica a `core/`, rigenera e verifica gli adattatori:
 
 ```powershell
-node scripts/sincronizza-adattatori.mjs
-node scripts/sincronizza-adattatori.mjs --check
+npm run sync
+npm test
+npm run sync -- --check
 ```

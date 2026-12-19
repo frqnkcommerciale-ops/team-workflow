@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Installer da riga di comando per il plugin globale Team Workflow su Claude CLI e OpenCode CLI.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,8 +8,6 @@ import { spawnSync } from 'node:child_process'
 
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const origineOpencode = join(radice, 'adapters', 'opencode')
-const inizioBlocco = '<!-- team-workflow:begin -->'
-const fineBlocco = '<!-- team-workflow:end -->'
 const sorgenteClaudePredefinita = 'frqnkcommerciale-ops/team-workflow'
 
 /** Mostra l'aiuto della riga di comando. */
@@ -32,19 +30,6 @@ Opzioni:
 function cartellaConfigOpencode() {
   const base = process.env.XDG_CONFIG_HOME || join(homedir(), '.config')
   return join(base, 'opencode')
-}
-
-/** Rimuove il vecchio blocco linee guida inserito da versioni precedenti in AGENTS.md. */
-function rimuoviBloccoAgents(cartellaConfig) {
-  const fileAgents = join(cartellaConfig, 'AGENTS.md')
-  if (!existsSync(fileAgents)) return false
-  const testo = readFileSync(fileAgents, 'utf8')
-  const inizio = testo.indexOf(inizioBlocco)
-  const fine = testo.indexOf(fineBlocco)
-  if (inizio === -1 || fine === -1 || fine < inizio) return false
-  const nuovo = (testo.slice(0, inizio) + testo.slice(fine + fineBlocco.length)).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n'
-  writeFileSync(fileAgents, nuovo, 'utf8')
-  return true
 }
 
 /** Installa plugin OpenCode, skill, comandi e agenti nella configurazione globale. */
@@ -73,12 +58,7 @@ function installaOpencode(cartellaConfig) {
     }
   }
 
-  const vecchiaSkill = join(cartellaSkill, 'company-workflow')
-  if (existsSync(vecchiaSkill)) rmSync(vecchiaSkill, { recursive: true, force: true })
-
-  const bloccoRimosso = rimuoviBloccoAgents(cartellaConfig)
   console.log(`OpenCode: plugin, skill, comandi e agenti installati in ${cartellaConfig}`)
-  if (bloccoRimosso) console.log('OpenCode: rimosso il vecchio blocco linee guida da AGENTS.md')
 }
 
 /** Verifica che un comando sia disponibile nella shell. */

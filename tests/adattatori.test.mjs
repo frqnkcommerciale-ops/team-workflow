@@ -166,6 +166,4 @@ test('gli installer esistono e gestiscono i percorsi globali', () => {
   const opencode = leggi('scripts/installa-opencode.ps1')
   assert.match(opencode, /\.config\\opencode/)
   assert.match(opencode, /'plugins'\) 'team-workflow'/)
-  assert.match(opencode, /team-workflow:begin/)
-  assert.match(opencode, /team-workflow:end/)
 })
