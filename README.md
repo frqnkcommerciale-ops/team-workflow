@@ -1,46 +1,45 @@
 # Team Workflow
 
-Standard di lavoro aziendale per tutti i progetti presenti e futuri. Definisce **un workflow fisso** che parte dalla validazione del problema e arriva alla chiusura del progetto, con regole comuni su:
+Plugin globale di workflow aziendale per **Claude CLI** e **OpenCode CLI**. Si installa una volta per macchina e vale per ogni progetto: nessun file da copiare, nessuna configurazione da compilare, nessun `AGENTS.md` obbligatorio.
 
-- validazione, PRD, flussi utente e scelta dello stack;
-- pianificazione a slice piccoli, implementazione, debug sistematico, verifica e revisione;
-- **commenti e commit in italiano**, pull request sempre pronte per merge;
-- **sicurezza dei dati**, migrazioni e controllo costi.
+Fornisce all'agente:
+- un ciclo di lavoro chiaro: rilevamento progetto → prodotto → pianificazione → implementazione → debug → verifica → revisione → commit → PR → merge;
+- regole vincolanti su commenti e commit in italiano, sicurezza, backup dati e controllo costi;
+- procedure di debug sistematico e template interni per PRD, verifica e pull request.
 
-L'obiettivo finale è un plugin unico per **Claude CLI** e **OpenCode CLI**. Il nucleo condiviso è in `core/`; gli adattatori per i due CLI saranno aggiunti negli step successivi.
+Allo sviluppatore fornisce un workflow ripetibile: l'agente rileva automaticamente stack, comandi e convenzioni dal repository e chiede conferma prima di modificare codice.
 
-## Struttura del repository
+## Stato del progetto
+
+Il nucleo condiviso è pronto in `core/`. Gli adattatori per installare il plugin in Claude CLI e OpenCode CLI sono lo Step 3.
 
 | Percorso | Scopo |
 | --- | --- |
-| `core/README.md` | Mappa del nucleo condiviso e istruzioni di applicazione a un progetto |
-| `core/skills/team-workflow/SKILL.md` | Ciclo di lavoro completo |
+| `core/README.md` | Mappa del nucleo e uso globale sui progetti |
+| `core/skills/team-workflow/SKILL.md` | Ciclo di lavoro completo con rilevamento automatico del progetto |
 | `core/skills/team-debug/SKILL.md` | Procedura di debug sistematico |
-| `core/rules/AGENTS.md` | Template regole AI per progetto |
-| `core/rules/CONTRIBUTING.md` | Template linee guida per sviluppatori |
-| `core/rules/commit-convention.md` | Convenzione commit |
-| `core/templates/` | PRD, flusso utente, verifica, decision log, learning log, PR template |
+| `core/rules/GUIDELINES.md` | Linee guida globali vincolanti per ogni progetto |
+| `core/rules/commit-convention.md` | Convenzione commit del plugin |
+| `core/templates/` | Template interni usati dal workflow, non configurazione progetto |
 | `tests/core.test.mjs` | Test del nucleo e della coerenza dei file |
 | `docs/piano-plugin.md` | Piano e roadmap del plugin |
 | `docs/copertura-articolo.md` | Matrice di copertura dell'articolo di riferimento |
 | `docs/release.md` | Procedura di rilascio |
 | `scripts/rilascia.ps1` | Script di tag e release GitHub |
-| `AGENTS.md`, `CONTRIBUTING.md` | Puntatori alle regole canoniche per questo repository |
+| `AGENTS.md` | Regole per chi contribuisce a questo repository |
 
 ## Installazione skill in OpenCode (fase attuale)
 
-Installa le skill dal nucleo (una volta per macchina):
+Installa le skill globali dal nucleo (una volta per macchina):
 
 ```powershell
 Copy-Item -Recurse -Force "D:\Dev\Progetti\team-workflow\core\skills\team-workflow" "$env:USERPROFILE\.config\opencode\skills\team-workflow"
 Copy-Item -Recurse -Force "D:\Dev\Progetti\team-workflow\core\skills\team-debug" "$env:USERPROFILE\.config\opencode\skills\team-debug"
 ```
 
-Se esiste una vecchia copia `company-workflow` nella cartella delle skill, rimuoverla per evitare doppioni.
+Rimuovi la vecchia copia `company-workflow` se presente. Da questo momento le skill valgono per ogni progetto aperto in OpenCode, senza copiare file nel progetto.
 
-## Applicazione a un progetto nuovo
-
-Segui [`core/README.md`](core/README.md): copia regole e template nella radice del progetto, poi compila la sezione "Contesto del progetto" di `AGENTS.md`. L'installazione automatica per Claude CLI e OpenCode CLI arriverà con gli adattatori.
+Per Claude CLI l'installazione automatica arriverà con l'adattatore dello Step 3.
 
 ## Sviluppo e verifica
 
@@ -50,4 +49,4 @@ node --test tests/core.test.mjs
 
 ## Manutenzione
 
-Il comportamento vive solo in `core/`: per cambiare una regola si modifica il nucleo, poi si propagano i file nei progetti o negli adattatori. Ogni modifica è una pull request con la checklist standard. Vedi [`docs/release.md`](docs/release.md) per i rilasci.
+Il comportamento vive solo in `core/`. Per cambiare una regola si modifica il nucleo, poi gli adattatori la distribuiscono. Ogni modifica è una pull request con la checklist standard. Vedi [`docs/release.md`](docs/release.md) per i rilasci.
