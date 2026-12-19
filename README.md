@@ -20,6 +20,8 @@ L'obiettivo finale è un plugin unico per **Claude CLI** e **OpenCode CLI**. Lo 
 | `docs/commit-convention.md` | Tutti | Formato commit, tipi ammessi ed esempi |
 | `docs/piano-plugin.md` | Team e agenti | Analisi, gap e roadmap verso il plugin multipiattaforma |
 | `docs/copertura-articolo.md` | Team e agenti | Matrice tra i 16 consigli dell'articolo e lo stato attuale |
+| `docs/release.md` | Team e agenti | Procedura di rilascio, tag e versionamento |
+| `CHANGELOG.md` | Tutti | Storico delle modifiche per versione |
 
 ## Come si applica a un progetto nuovo
 
