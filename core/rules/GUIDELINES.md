@@ -1,20 +1,22 @@
-# AGENTS.md — Regole di lavoro del progetto
+# Team Workflow — Linee guida globali
 
-Queste regole sono **vincolanti** per ogni agente AI che lavora su questo repository. Valgono per ogni attività: nuove funzionalità, correzioni, refactoring, documentazione, configurazione, rilasci.
+Queste regole sono **vincolanti** per ogni agente AI che usa il plugin Team Workflow. Valgono per ogni progetto e ogni attività: nuove funzionalità, correzioni, refactoring, documentazione, configurazione, rilasci.
 
-## 1. Contesto del progetto (compilare prima di iniziare)
+Il plugin è globale: si installa una volta per macchina e vale per tutti i progetti. Non richiede file di configurazione, compilazione o copia nei repository.
 
-Registra qui le decisioni stabili del progetto; aggiorna il file quando cambiano.
+## 1. Rilevamento automatico del progetto
 
-- **Prodotto e utenti**: cosa risolve il progetto, per chi, quale problema reale.
-- **Stack e versioni**: linguaggi, framework, librerie principali, database, infrastruttura.
-- **Struttura cartelle**: dove vive ogni tipo di codice, test, migrazioni e documentazione.
-- **Naming convention**: file, componenti, funzioni, variabili, test, branch.
-- **Design e stile UI**: palette, tipografia, spaziature, componenti, accessibilità.
-- **Ambiente e comandi**: come si avvia, si compila, si testa e si verifica il progetto.
-- **Cosa NON fare**: aree intoccabili, vincoli e divieti specifici del progetto.
+All'inizio di ogni attività l'agente ricava dal repository, senza chiedere compilazioni manuali:
 
-### Divieti tipici del progetto
+- linguaggio, framework, versioni e dipendenze;
+- comandi di avvio, build, test e lint;
+- struttura cartelle, test, migrazioni e documentazione;
+- naming, design e convenzioni già presenti;
+- istruzioni esistenti nel repository (`README`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`).
+
+Se un dato non è deducibile dal repository, l'agente lo chiede durante la pianificazione del task. Non crea file di configurazione del workflow nel progetto. Le istruzioni già presenti nel repository sono lette come contesto, ma non sono obbligatorie.
+
+### Divieti universali del progetto
 
 - Non modificare autenticazione, autorizzazioni o permessi senza revisione dedicata.
 - Non cambiare lo schema del database senza migrazione versionata e reversibile.
@@ -107,7 +109,7 @@ Formato: **Conventional Commits** con descrizione in italiano.
 - Spiega il valore per il business o per il team, non solo il dettaglio tecnico.
 - Corpo opzionale in italiano quando serve contesto: cosa cambia e perché.
 - Un commit per cambiamento logico; niente commit giganti o messaggi generici tipo "fix" o "aggiornamento".
-- Dettagli ed esempi: `docs/commit-convention.md`.
+- Dettagli ed esempi: `commit-convention.md` del plugin.
 
 Esempio: `feat(report): aggiunta esportazione mensile in PDF`
 

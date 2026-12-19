@@ -20,7 +20,7 @@
 - [ ] Pianificazione completata prima delle modifiche e suddivisa in slice piccoli
 - [ ] Diff riletto e circoscritto all'obiettivo
 - [ ] Commenti al codice in italiano, chiari e aggiornati
-- [ ] Commit in italiano nel formato Conventional Commits (vedi `docs/commit-convention.md`)
+- [ ] Commit in italiano nel formato Conventional Commits (vedi `commit-convention.md` del plugin)
 - [ ] Build, test e lint passano (se presenti) con esito riportato
 - [ ] Flussi core, regressioni e casi limite verificati
 - [ ] Documentazione aggiornata se necessario
