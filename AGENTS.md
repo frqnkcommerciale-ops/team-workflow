@@ -1,13 +1,13 @@
-# AGENTS.md — Regole di lavoro
+# AGENTS.md: regole di lavoro
 
-Regole vincolanti per ogni agente AI che lavora sul repository `team-workflow`.
+Queste regole valgono per ogni agente AI che lavora su `team-workflow`.
 
-La fonte unica del comportamento globale è [`core/rules/GUIDELINES.md`](core/rules/GUIDELINES.md), insieme alle skill in `core/skills/` e alla [`convenzione commit`](core/rules/commit-convention.md). Il plugin è globale: non richiede file di configurazione nei progetti.
+La fonte unica del comportamento globale è [`core/rules/GUIDELINES.md`](core/rules/GUIDELINES.md), insieme alle skill di `core/skills/` e alla [convenzione commit](core/rules/commit-convention.md). Il plugin è globale e non richiede file di configurazione nei progetti.
 
-## Contesto di questo repository
+## Contesto del repository
 
-- **Prodotto**: plugin e workflow aziendale riutilizzabile per Claude CLI e OpenCode CLI, utilizzabile su progetti diversi senza configurazione manuale.
-- **Stack**: Markdown per skill, regole e template; Node.js senza dipendenze per i test; PowerShell per lo script di rilascio.
-- **Struttura**: `core/` è la fonte unica del comportamento; `tests/` verifica il nucleo; `adapters/` contiene i plugin generati; `bin/` espone l'installer npx; `docs/` raccoglie la procedura di rilascio.
+- **Prodotto**: plugin di workflow per Claude CLI e OpenCode CLI. Funziona su repository diversi senza configurazione manuale.
+- **Stack**: Markdown per skill, regole e template. Node.js senza dipendenze per i test. PowerShell per il rilascio.
+- **Struttura**: `core/` contiene il comportamento, `adapters/` i plugin generati, `bin/` l'installer npx, `docs/` la procedura di rilascio, `tests/` le verifiche.
 - **Verifica**: `npm test`.
-- **Cosa NON fare**: non reintrodurre file di configurazione obbligatori per progetto; non duplicare regole fuori da `core/`; non inserire segreti o credenziali.
+- **Da evitare**: file di configurazione obbligatori per progetto, regole duplicate fuori da `core/`, segreti e credenziali nel repository.
