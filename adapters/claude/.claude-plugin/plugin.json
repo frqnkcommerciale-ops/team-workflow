@@ -1,0 +1,9 @@
+{
+  "name": "team-workflow",
+  "version": "0.1.0",
+  "description": "Plugin globale Team Workflow: linee guida, skill, comandi e agenti per ogni progetto",
+  "author": {
+    "name": "frqnkcommerciale-ops",
+    "email": "frqnkcommerciale-ops@users.noreply.github.com"
+  }
+}
