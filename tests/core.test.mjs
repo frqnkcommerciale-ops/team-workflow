@@ -29,10 +29,13 @@ const fileObbligatori = [
   'CHANGELOG.md',
   'package.json',
   '.gitignore',
+  'LICENSE',
   '.github/PULL_REQUEST_TEMPLATE.md',
+  '.github/workflows/pubblica-npm.yml',
   'bin/team-workflow.mjs',
   'docs/release.md',
   'scripts/rilascia.ps1',
+  'scripts/sincronizza-adattatori.mjs',
   'core/README.md',
   'core/skills/team-workflow/SKILL.md',
   'core/skills/team-debug/SKILL.md',
@@ -55,6 +58,7 @@ const fileObbligatori = [
   'tests/core.test.mjs',
   'tests/adattatori.test.mjs',
   'tests/cli.test.mjs',
+  'tests/rilascio.test.mjs',
 ]
 
 test('tutti i file del nucleo e del repository esistono', () => {

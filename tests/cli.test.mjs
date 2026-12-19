@@ -55,7 +55,7 @@ test('installazione OpenCode crea plugin, skill, comandi, agenti e pulisce la ve
 test('package.json espone bin, files e script per npx', () => {
   const pacchetto = JSON.parse(readFileSync(join(radice, 'package.json'), 'utf8'))
   assert.equal(pacchetto.name, 'team-workflow')
-  assert.equal(pacchetto.bin['team-workflow'], './bin/team-workflow.mjs')
+  assert.equal(pacchetto.bin['team-workflow'], 'bin/team-workflow.mjs')
   assert.ok(pacchetto.files.includes('adapters/'))
   assert.ok(pacchetto.files.includes('bin/'))
   assert.match(pacchetto.scripts.test, /node --test/)

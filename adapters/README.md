@@ -5,8 +5,10 @@ Gli adattatori traducono il nucleo `core/` nei formati di Claude CLI e OpenCode 
 ## Installazione consigliata
 
 ```powershell
-npx github:frqnkcommerciale-ops/team-workflow install
+npx team-workflow install
 ```
+
+In alternativa, senza registro npm: `npx github:frqnkcommerciale-ops/team-workflow install`.
 
 Opzioni: `--target opencode|claude`, `--opencode-dir <cartella>`, `--claude-source <owner/repo>`.
 

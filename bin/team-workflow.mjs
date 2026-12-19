@@ -17,8 +17,8 @@ function mostraAiuto() {
   console.log(`Team Workflow
 
 Uso:
-  npx github:frqnkcommerciale-ops/team-workflow install
   npx team-workflow install
+  npx github:frqnkcommerciale-ops/team-workflow install
 
 Opzioni:
   --target <all|opencode|claude>  CLI da installare (predefinito: all)
