@@ -2,7 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -35,20 +36,50 @@ test('il manifest plugin Claude e il marketplace sono validi e coerenti', () => 
   assert.ok(existsSync(join(radice, voce.source, '.claude-plugin/plugin.json')))
 })
 
-test('l hook SessionStart di Claude inietta le linee guida globali', () => {
+test('gli hook Claude partono spenti e /team-toggle attiva e disattiva la sessione', () => {
   const hooks = JSON.parse(leggi('adapters/claude/hooks/hooks.json'))
   assert.ok(hooks.hooks.SessionStart.length > 0)
-  const comando = hooks.hooks.SessionStart[0].hooks[0].command
-  assert.match(comando, /session-start\.mjs/)
+  assert.ok(hooks.hooks.UserPromptExpansion.length > 0)
+  assert.ok(hooks.hooks.UserPromptSubmit.length > 0)
+  assert.match(hooks.hooks.SessionStart[0].hooks[0].command, /session-start\.mjs/)
+  assert.match(hooks.hooks.UserPromptExpansion[0].hooks[0].command, /user-prompt-expansion\.mjs/)
+  assert.match(hooks.hooks.UserPromptSubmit[0].hooks[0].command, /user-prompt-submit\.mjs/)
 
-  const uscita = execFileSync(process.execPath, ['adapters/claude/hooks/session-start.mjs'], {
-    cwd: radice,
-    encoding: 'utf8',
-  })
-  const corpo = JSON.parse(uscita)
-  assert.equal(corpo.hookSpecificOutput.hookEventName, 'SessionStart')
-  assert.match(corpo.hookSpecificOutput.additionalContext, /Linee guida globali/)
-  assert.match(corpo.hookSpecificOutput.additionalContext, /Convenzione commit/)
+  const sessionId = `test-toggle-${Date.now()}`
+  const eseguiHook = (file, ingresso) =>
+    JSON.parse(
+      execFileSync(process.execPath, [`adapters/claude/hooks/${file}`], {
+        cwd: radice,
+        encoding: 'utf8',
+        input: JSON.stringify(ingresso),
+      }),
+    )
+
+  try {
+    assert.deepEqual(eseguiHook('session-start.mjs', { session_id: sessionId }), {})
+    assert.deepEqual(eseguiHook('user-prompt-submit.mjs', { session_id: sessionId }), {})
+
+    const acceso = eseguiHook('user-prompt-expansion.mjs', {
+      session_id: sessionId,
+      command_name: 'team-workflow:team-toggle',
+    })
+    assert.equal(acceso.decision, 'block')
+    assert.match(acceso.reason, /ON/)
+
+    const contesto = eseguiHook('user-prompt-submit.mjs', { session_id: sessionId })
+    assert.equal(contesto.hookSpecificOutput.hookEventName, 'UserPromptSubmit')
+    assert.match(contesto.hookSpecificOutput.additionalContext, /Linee guida globali/)
+    assert.match(contesto.hookSpecificOutput.additionalContext, /Convenzione commit/)
+
+    const spento = eseguiHook('user-prompt-expansion.mjs', {
+      session_id: sessionId,
+      command_name: 'team-workflow:team-toggle',
+    })
+    assert.match(spento.reason, /OFF/)
+    assert.deepEqual(eseguiHook('user-prompt-submit.mjs', { session_id: sessionId }), {})
+  } finally {
+    rmSync(join(tmpdir(), 'team-workflow', `${sessionId}.json`), { force: true })
+  }
 })
 
 test('gli adattatori espongono skill, comandi e agenti con il formato giusto', () => {
@@ -61,6 +92,11 @@ test('gli adattatori espongono skill, comandi e agenti con il formato giusto', (
       assert.ok(existsSync(join(radice, file)), `Comando mancante: ${file}`)
       assert.match(leggi(file), /^---\r?\ndescription:/)
     }
+    if (target === 'claude') {
+      assert.ok(existsSync(join(radice, 'adapters/claude/commands/team-toggle.md')))
+    } else {
+      assert.ok(!existsSync(join(radice, 'adapters/opencode/commands/team-toggle.md')))
+    }
     for (const agente of ['team-reviewer', 'team-verifier']) {
       const file = `adapters/${target}/agents/${agente}.md`
       assert.ok(existsSync(join(radice, file)), `Agente mancante: ${file}`)
@@ -72,16 +108,56 @@ test('gli adattatori espongono skill, comandi e agenti con il formato giusto', (
   }
 })
 
-test('il plugin OpenCode è un pacchetto reale con id e hook contesto', async () => {
+test('il plugin OpenCode è un pacchetto reale e /team-toggle gestisce le istruzioni della sessione', async () => {
   const pacchetto = JSON.parse(leggi('adapters/opencode/plugin/team-workflow/package.json'))
   assert.equal(pacchetto.name, 'team-workflow')
   assert.equal(pacchetto.type, 'module')
   const modulo = await import(`../adapters/opencode/plugin/team-workflow/index.js?test=${Date.now()}`)
   assert.equal(modulo.default.id, 'team-workflow')
   assert.equal(typeof modulo.default.setup, 'function')
-  const sorgente = leggi('adapters/opencode/plugin/team-workflow/index.js')
-  assert.match(sorgente, /session\.hook\('context'/)
-  assert.match(sorgente, /GUIDELINES\.md/)
+
+  const voci = new Map()
+  const sintetici = []
+  const comandi = []
+  const ctx = {
+    command: {
+      transform: async (callback) => {
+        callback({ add: (definizione) => comandi.push(definizione) })
+      },
+    },
+    session: {
+      instructions: {
+        entry: {
+          list: async ({ sessionID }) =>
+            [...voci.keys()]
+              .filter((chiave) => chiave.startsWith(`${sessionID}:`))
+              .map((chiave) => ({ key: chiave.slice(sessionID.length + 1) })),
+          put: async ({ sessionID, key, value }) => {
+            voci.set(`${sessionID}:${key}`, value)
+          },
+          remove: async ({ sessionID, key }) => {
+            voci.delete(`${sessionID}:${key}`)
+          },
+        },
+      },
+      synthetic: async ({ text }) => {
+        sintetici.push(text)
+      },
+    },
+  }
+
+  await modulo.default.setup(ctx)
+  const definizione = comandi.find((voce) => voce.name === 'team-toggle')
+  assert.ok(definizione, 'Comando /team-toggle non registrato')
+
+  await definizione.execute({ sessionID: 'sessione-1' })
+  assert.ok(voci.has('sessione-1:team-workflow'))
+  assert.match(sintetici.at(-1), /ON/)
+
+  await definizione.execute({ sessionID: 'sessione-1' })
+  assert.ok(!voci.has('sessione-1:team-workflow'))
+  assert.match(sintetici.at(-1), /OFF/)
+
   assert.ok(existsSync(join(radice, 'adapters/opencode/plugin/team-workflow/rules/GUIDELINES.md')))
 })
 

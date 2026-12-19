@@ -43,6 +43,7 @@ const fileObbligatori = [
   'core/commands/team-debug.md',
   'core/commands/team-review.md',
   'core/commands/team-pr.md',
+  'core/commands/team-toggle.md',
   'core/agents/team-reviewer.md',
   'core/agents/team-verifier.md',
   'core/templates/PRD.md',

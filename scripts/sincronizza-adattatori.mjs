@@ -38,6 +38,8 @@ function fileAttesi(target) {
   }
   for (const file of readdirSync(join(radice, 'core', 'commands'))) {
     if (!file.endsWith('.md')) continue
+    // In OpenCode /team-toggle è un comando nativo del plugin, non un comando Markdown.
+    if (target === 'opencode' && file === 'team-toggle.md') continue
     mappa.set(`adapters/${target}/commands/${file}`, leggi(`core/commands/${file}`))
   }
   for (const file of readdirSync(join(radice, 'core', 'agents'))) {
