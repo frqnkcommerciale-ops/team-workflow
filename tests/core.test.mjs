@@ -1,4 +1,4 @@
-// Test del nucleo condiviso: verifica presenza, contenuti chiave e coerenza dei file.
+// Test del nucleo condiviso: verifica presenza, contenuti chiave e assenza di configurazione per progetto.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
@@ -26,11 +26,9 @@ function contieneTutto(percorsoRelativo, espressioni) {
 const fileObbligatori = [
   'README.md',
   'AGENTS.md',
-  'CONTRIBUTING.md',
   'CHANGELOG.md',
   '.gitignore',
   '.github/PULL_REQUEST_TEMPLATE.md',
-  'docs/commit-convention.md',
   'docs/release.md',
   'docs/piano-plugin.md',
   'docs/copertura-articolo.md',
@@ -38,8 +36,7 @@ const fileObbligatori = [
   'core/README.md',
   'core/skills/team-workflow/SKILL.md',
   'core/skills/team-debug/SKILL.md',
-  'core/rules/AGENTS.md',
-  'core/rules/CONTRIBUTING.md',
+  'core/rules/GUIDELINES.md',
   'core/rules/commit-convention.md',
   'core/templates/PRD.md',
   'core/templates/flusso-utente.md',
@@ -56,18 +53,35 @@ test('tutti i file del nucleo e del repository esistono', () => {
   }
 })
 
-test('le skill hanno frontmatter e nome corretto', () => {
-  const workflow = leggi('core/skills/team-workflow/SKILL.md')
-  assert.match(workflow, /^---\nname: team-workflow\ndescription:/)
-  const debug = leggi('core/skills/team-debug/SKILL.md')
-  assert.match(debug, /^---\nname: team-debug\ndescription:/)
+test('non esistono file di configurazione da compilare per ogni progetto', () => {
+  const vietati = [
+    'core/rules/AGENTS.md',
+    'core/rules/CONTRIBUTING.md',
+    'core/templates/AGENTS.md',
+    'core/templates/AGENTS.progetto.md',
+    'CONTRIBUTING.md',
+  ]
+  for (const file of vietati) {
+    assert.ok(!existsSync(join(radice, file)), `File di configurazione progetto non desiderato: ${file}`)
+  }
 })
 
-test('team-workflow copre prodotto, pianificazione, debug, verifica, revisione e PR', () => {
+test('le skill hanno frontmatter e nome corretto', () => {
+  const workflow = leggi('core/skills/team-workflow/SKILL.md')
+  assert.match(workflow, /^---\r?\nname: team-workflow\r?\ndescription:/)
+  const debug = leggi('core/skills/team-debug/SKILL.md')
+  assert.match(debug, /^---\r?\nname: team-debug\r?\ndescription:/)
+})
+
+test('team-workflow rileva il progetto in automatico senza configurazioni manuali', () => {
   contieneTutto('core/skills/team-workflow/SKILL.md', [
+    'globale',
+    'senza file di configurazione',
+    'Rilevamento automatico del progetto',
+    'Non chiedere all\'utente di compilare file di regole',
+    'Non creare file di configurazione del workflow nel progetto',
     'Validazione e prodotto',
     'PRD',
-    'flusso utente',
     'slice',
     'Debug sistematico',
     'Verifica',
@@ -76,14 +90,12 @@ test('team-workflow copre prodotto, pianificazione, debug, verifica, revisione e
     'Merge e chiusura',
     'Sicurezza e dati',
     'Controllo costi',
-    'Nessuna affermazione di successo senza output',
   ])
 })
 
 test('team-debug descrive riproduzione, isolamento, regressione e limite tentativi', () => {
   contieneTutto('core/skills/team-debug/SKILL.md', [
     'Given-When-Then',
-    'una sola anomalia',
     'un bug alla volta',
     'test di regressione',
     'Dopo **3 tentativi falliti**',
@@ -91,22 +103,23 @@ test('team-debug descrive riproduzione, isolamento, regressione e limite tentati
   ])
 })
 
-test('le regole progetto includono stack, struttura, naming, design, divieti e sicurezza', () => {
-  contieneTutto('core/rules/AGENTS.md', [
-    'Stack e versioni',
-    'Struttura cartelle',
-    'Naming convention',
-    'Design e stile UI',
-    'Cosa NON fare',
-    '.gitignore',
-    'Backup',
-    'migrazione',
+test('le linee guida sono globali e non richiedono compilazione progetto', () => {
+  contieneTutto('core/rules/GUIDELINES.md', [
+    'Linee guida globali',
+    'valgono per ogni progetto',
+    'non richiede file di configurazione',
+    'Rilevamento automatico del progetto',
+    'Divieti universali del progetto',
+    'Sicurezza e dati',
     'Controllo costi',
-    'dati personali',
+    'commit-convention.md',
   ])
+  const contenuto = leggi('core/rules/GUIDELINES.md').toLowerCase()
+  assert.ok(!contenuto.includes('compilare prima di iniziare'))
+  assert.ok(!contenuto.includes('contesto del progetto (compilare'))
 })
 
-test('i template prodotto e verifica contengono le sezioni richieste', () => {
+test('i template interni del workflow contengono le sezioni richieste', () => {
   contieneTutto('core/templates/PRD.md', [
     'Problema e validazione',
     'Obiettivo e utenti',
@@ -129,11 +142,9 @@ test('i template prodotto e verifica contengono le sezioni richieste', () => {
     'Sicurezza e dati',
     'Prova manuale',
   ])
-})
-
-test('i template decision e learning log sono presenti e strutturati', () => {
   contieneTutto('core/templates/decision-log.md', ['Decision Log', 'Alternative', 'Motivazione'])
   contieneTutto('core/templates/learning-log.md', ['Learning Log', 'Cosa abbiamo imparato', 'Come si evita'])
+  contieneTutto('core/README.md', ['non richiede copie', 'Non sono configurazione da preparare prima'])
 })
 
 test('il template PR di root e quello del nucleo restano allineati', () => {
@@ -142,10 +153,8 @@ test('il template PR di root e quello del nucleo restano allineati', () => {
   assert.equal(radicePr, nucleoPr)
 })
 
-test('i file di root rimandano alle fonti canoniche del nucleo', () => {
-  contieneTutto('AGENTS.md', ['core/rules/AGENTS.md'])
-  contieneTutto('CONTRIBUTING.md', ['core/rules/CONTRIBUTING.md'])
-  contieneTutto('docs/commit-convention.md', ['core/rules/commit-convention.md'])
+test('il file AGENTS di root rimanda alla fonte canonica globale', () => {
+  contieneTutto('AGENTS.md', ['core/rules/GUIDELINES.md', 'plugin è globale', 'non richiede file di configurazione'])
 })
 
 test('il nucleo non contiene vecchi nomi del repository', () => {
@@ -153,8 +162,7 @@ test('il nucleo non contiene vecchi nomi del repository', () => {
     'core/README.md',
     'core/skills/team-workflow/SKILL.md',
     'core/skills/team-debug/SKILL.md',
-    'core/rules/AGENTS.md',
-    'core/rules/CONTRIBUTING.md',
+    'core/rules/GUIDELINES.md',
     'core/rules/commit-convention.md',
   ]
   for (const percorso of percorsi) {

@@ -2,17 +2,17 @@
 
 ## 1. Obiettivo
 
-Trasformare il repository `team-workflow` (ex `company-playbook`) in un plugin installabile e versionato per **Claude CLI** e **OpenCode CLI**, che permetta a un'azienda di applicare lo stesso workflow a ogni progetto: pianificazione, prodotto, sviluppo a piccoli passi, verifica, revisione, commit e pull request.
+Trasformare il repository `team-workflow` (ex `company-playbook`) in un plugin **globale** installabile e versionato per **Claude CLI** e **OpenCode CLI**, che permetta a un'azienda di applicare lo stesso workflow a ogni progetto senza file di configurazione da compilare: prodotto, pianificazione, sviluppo a piccoli passi, verifica, revisione, commit e pull request.
 
 Lo step 1 copre analisi e design. Non include ancora l'implementazione del plugin.
 
 ## 2. Stato attuale
 
-- Repository locale `D:\Dev\Progetti\team-workflow`, senza remoto configurato e senza commit.
-- Contenuto: `AGENTS.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/commit-convention.md`, `skills/team-workflow/SKILL.md`.
-- La skill è attiva in OpenCode perché copiata in `C:\Users\frqnk\.config\opencode\skills\company-workflow` (vecchio nome, da migrare).
-- Non esistono manifest, comandi, subagenti, hook o script di installazione per Claude CLI e OpenCode CLI.
-- La documentazione non separa ancora il nucleo condiviso dagli adattatori per CLI.
+- Repository pubblico `https://github.com/frqnkcommerciale-ops/team-workflow`, branch `main`.
+- Nucleo pronto in `core/`: skill `team-workflow` e `team-debug`, linee guida globali `GUIDELINES.md`, convenzione commit, template interni e test Node.js.
+- La skill è attiva in OpenCode perché copiata manualmente in `C:\Users\frqnk\.config\opencode\skills\company-workflow` (vecchio nome, da migrare).
+- Non esistono ancora manifest, comandi, subagenti, hook o script di installazione per Claude CLI e OpenCode CLI.
+- Nelle prossime fasi gli adattatori devono distribuire il nucleo senza richiedere file o compilazioni per progetto.
 
 ## 3. Cosa va aggiunto
 
@@ -20,7 +20,7 @@ Lo step 1 copre analisi e design. Non include ancora l'implementazione del plugi
 
 1. Gate prodotto iniziale: validazione, vision, decisioni, definizione di "fatto".
 2. User flow e PRD breve con criteri di accettazione.
-3. Regole AI complete: stack, cartelle, naming, design, cosa non fare.
+3. Linee guida globali complete: workflow, commenti, commit, divieti, sicurezza e rilevamento automatico del progetto.
 4. Pianificazione a slice piccole e verificabili.
 5. Procedura di debug sistematico.
 6. Verifica obbligatoria con evidenza: build, test, lint, flussi core, regressioni.
@@ -50,7 +50,7 @@ team-workflow/
 │   ├── skills/
 │   │   ├── team-workflow/SKILL.md
 │   │   └── team-debug/SKILL.md
-│   ├── rules/              # AGENTS.md, regole progetto, divieti
+│   ├── rules/              # GUIDELINES.md globali, commit-convention.md, divieti
 │   ├── templates/          # PRD, user flow, PR, checklist
 │   └── docs/               # commit convention, decision log
 ├── adapters/
@@ -77,7 +77,7 @@ Nota: i formati esatti di manifest, comandi, agenti e hook vanno verificati sull
 | S1-3 | Inventario contenuti attuali | Elenco file, responsabilità e gap presente nel piano | Step 1 |
 | S2-1 | Core skill riscritta | Fasi prodotto → piano → slice → implementazione → debug → verifica → review → PR → merge | Step 2 |
 | S2-2 | Template prodotto | PRD, user flow e checklist di validazione versionati | Step 2 |
-| S2-3 | Regole progetto | Stack, cartelle, naming, design, divieti e sicurezza | Step 2 |
+| S2-3 | Linee guida globali | Regole valide per ogni progetto, rilevamento automatico, nessuna compilazione manuale | Step 2 |
 | S2-4 | Debug skill | Procedura Given-When-Then, un bug alla volta, limite tentativi e rollback | Step 2 |
 | S2-5 | Verifica | Nessuna chiusura attività senza comandi eseguiti ed evidenza | Step 2 |
 | S2-6 | Test core | Test automatici su presenza sezioni chiave e assenza duplicazioni | Step 2 |
@@ -96,7 +96,7 @@ Nota: i formati esatti di manifest, comandi, agenti e hook vanno verificati sull
 
 ## 7. Rischi e decisioni aperte
 
-- Remoto GitHub non configurato: la pubblicazione e le pull request vanno gestite quando il repository avrà un remoto.
+- Remoto GitHub: `https://github.com/frqnkcommerciale-ops/team-workflow` (pubblico).
 - Copia globale OpenCode con vecchio nome `company-workflow`: va rimossa e sostituita con `team-workflow` in fase di installazione.
 - Gli hook di sicurezza dipendono dal CLI: vanno implementati come funzionalità opzionali dell'adattatore, non nel core.
 - Il controllo costi è una regola di comportamento, non un sistema di billing: serve solo documentazione operativa nel core.

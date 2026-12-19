@@ -11,9 +11,9 @@ description: >
 
 # Team Workflow
 
-Questa skill definisce il ciclo di lavoro obbligatorio per i progetti aziendali. Vale per nuove funzionalità, correzioni, refactoring, documentazione, configurazione e rilasci.
+Questa skill è globale: si installa una volta con il plugin e vale per ogni progetto, senza file di configurazione o compilazione manuale. Il workflow vale per nuove funzionalità, correzioni, refactoring, documentazione, configurazione e rilasci.
 
-Usala insieme alle regole del progetto (`AGENTS.md`, `CONTRIBUTING.md`, `docs/commit-convention.md`). In caso di conflitto, le regole specifiche del progetto hanno priorità su questo documento.
+In caso di conflitto, le istruzioni esplicite già presenti nel repository hanno priorità su questo documento, ma non è richiesto crearne.
 
 ## Principi
 
@@ -24,12 +24,14 @@ Usala insieme alle regole del progetto (`AGENTS.md`, `CONTRIBUTING.md`, `docs/co
 - Non nascondere errori con fallback silenziosi.
 - I segreti non entrano mai nel codice, nei commit o nei diff.
 
-## Fase 0 — Contesto e regole
+## Fase 0 — Rilevamento automatico del progetto
 
-1. Leggi `AGENTS.md`, `CONTRIBUTING.md`, `docs/commit-convention.md` e la documentazione pertinente.
-2. Verifica che il progetto abbia compilato le regole AI: stack, struttura cartelle, naming, design, divieti.
-3. Se mancano, proponi di compilarle usando i template del nucleo prima di scrivere codice.
-4. Ispeziona solo i file e i moduli coinvolti; non modificare nulla durante l'analisi.
+1. Non chiedere all'utente di compilare file di regole o configurazioni del workflow.
+2. Ricava dal repository: linguaggio, framework, dipendenze, comandi build/test/lint, struttura cartelle, test, migrazioni, naming, design e convenzioni esistenti.
+3. Leggi le istruzioni già presenti nel repository (`README`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`): sono contesto utile, mai un prerequisito.
+4. Se un dato non è deducibile, chiedilo durante la pianificazione del task.
+5. Non creare file di configurazione del workflow nel progetto.
+6. Ispeziona solo i file e i moduli coinvolti; non modificare nulla durante l'analisi.
 
 ## Fase 1 — Validazione e prodotto
 
@@ -37,8 +39,8 @@ Per una funzionalità nuova o una modifica significativa, prima del codice:
 
 1. **Validazione**: scrivi il problema, chi lo vive, come lo risolve oggi e quale evidenza dimostra che vale la pena risolverlo.
 2. **Ambito**: separa cosa entra ora da cosa può attendere.
-3. **PRD breve**: compila il template `PRD.md` con obiettivo, utenti, requisiti, criteri di accettazione, rischi e stack scelto.
-4. **Flusso utente**: compila il template `flusso-utente.md` per il percorso principale, inclusi successo, errori e passi successivi.
+3. **PRD breve**: usa il template interno `PRD.md` con obiettivo, utenti, requisiti, criteri di accettazione, rischi e stack scelto.
+4. **Flusso utente**: usa il template interno `flusso-utente.md` per il percorso principale, inclusi successo, errori e passi successivi.
 5. **Stack**: registra la scelta tecnica e il motivo; non introdurre librerie senza necessità.
 
 Per correzioni piccole o manutenzione puoi saltare la parte prodotto, ma devi comunque dichiarare obiettivo, comportamento atteso e verifica.
@@ -114,7 +116,7 @@ Nessuna affermazione di successo senza output o prova registrata.
    ```
 
    Tipi: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `style`, `build`, `ci`.
-   Dettagli in `docs/commit-convention.md`.
+   Dettagli in `commit-convention.md` del plugin.
 
 2. Compila il template della pull request in tutte le voci: obiettivo, modifiche, verifica, rischi o limiti.
 3. Una PR per obiettivo, diff piccolo e leggibile.
