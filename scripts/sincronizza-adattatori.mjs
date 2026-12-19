@@ -1,4 +1,4 @@
-// Genera o verifica gli adattatori Claude CLI e OpenCode CLI a partire dal nucleo condiviso.
+// Generazione e verifica degli adattatori Claude CLI e OpenCode CLI dal nucleo condiviso.
 // Uso: node scripts/sincronizza-adattatori.mjs [--check]
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -7,17 +7,17 @@ import { fileURLToPath } from 'node:url'
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const soloControllo = process.argv.includes('--check')
 
-/** Normalizza le righe a LF per confronti stabili tra Windows e gli altri sistemi. */
+/** Normalizzazione delle righe a LF per confronti stabili tra Windows e gli altri sistemi. */
 function normalizza(testo) {
   return testo.replaceAll('\r\n', '\n')
 }
 
-/** Legge un file del repository come testo normalizzato. */
+/** Lettura di un file del repository come testo normalizzato. */
 function leggi(percorso) {
   return normalizza(readFileSync(join(radice, percorso), 'utf8'))
 }
 
-/** Estrae descrizione e corpo da un file Markdown con frontmatter semplice. */
+/** Estrazione di descrizione e corpo da un file Markdown con frontmatter semplice. */
 function separaFrontmatter(percorso) {
   const contenuto = leggi(percorso)
   const match = contenuto.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
@@ -29,7 +29,7 @@ function separaFrontmatter(percorso) {
   return { descrizione: descrizione.slice('description:'.length).trim(), corpo: match[2].trimStart() }
 }
 
-/** Crea la mappa dei file attesi per un adattatore. */
+/** Mappa dei file attesi per un adattatore. */
 function fileAttesi(target) {
   const mappa = new Map()
   for (const file of readdirSync(join(radice, 'core', 'skills'))) {
@@ -66,7 +66,7 @@ function fileAttesi(target) {
   return mappa
 }
 
-/** Elenca ricorsivamente i file dentro una cartella relativa alla radice. */
+/** Elenco ricorsivo dei file dentro una cartella relativa alla radice. */
 function elencaFile(percorsoRelativo) {
   const assoluto = join(radice, percorsoRelativo)
   if (!existsSync(assoluto)) return []

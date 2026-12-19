@@ -1,4 +1,4 @@
-// Test degli adattatori Claude CLI e OpenCode CLI: allineamento al nucleo, manifest, hook e comandi.
+// Test degli adattatori Claude CLI e OpenCode CLI: allineamento al nucleo, manifest, hook, plugin, comandi e installer.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** Legge un file del repository come testo UTF-8. */
+/** Lettura di un file del repository come testo UTF-8. */
 function leggi(percorsoRelativo) {
   return readFileSync(join(radice, percorsoRelativo), 'utf8')
 }

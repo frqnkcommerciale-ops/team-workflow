@@ -8,6 +8,6 @@ La fonte unica del comportamento globale è [`core/rules/GUIDELINES.md`](core/ru
 
 - **Prodotto**: plugin e workflow aziendale riutilizzabile per Claude CLI e OpenCode CLI, utilizzabile su progetti diversi senza configurazione manuale.
 - **Stack**: Markdown per skill, regole e template; Node.js senza dipendenze per i test; PowerShell per lo script di rilascio.
-- **Struttura**: `core/` è la fonte unica del comportamento; `tests/` verifica il nucleo; `docs/` contiene piano, copertura e rilascio; gli adattatori CLI saranno aggiunti negli step successivi.
-- **Verifica**: `node --test tests/core.test.mjs`.
+- **Struttura**: `core/` è la fonte unica del comportamento; `tests/` verifica il nucleo; `adapters/` contiene i plugin generati; `bin/` espone l'installer npx; `docs/` raccoglie la procedura di rilascio.
+- **Verifica**: `npm test`.
 - **Cosa NON fare**: non reintrodurre file di configurazione obbligatori per progetto; non duplicare regole fuori da `core/`; non inserire segreti o credenziali.

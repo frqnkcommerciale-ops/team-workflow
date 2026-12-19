@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url'
 
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** Legge un file del repository come testo UTF-8. */
+/** Lettura di un file del repository come testo UTF-8. */
 function leggi(percorsoRelativo) {
   return readFileSync(join(radice, percorsoRelativo), 'utf8')
 }
 
-/** Controlla che un file contenga tutte le espressioni indicate, ignorando maiuscole e minuscole. */
+/** Controllo che un file contenga tutte le espressioni indicate, ignorando maiuscole e minuscole. */
 function contieneTutto(percorsoRelativo, espressioni) {
   const contenuto = leggi(percorsoRelativo).toLowerCase()
   for (const espressione of espressioni) {
@@ -27,17 +27,24 @@ const fileObbligatori = [
   'README.md',
   'AGENTS.md',
   'CHANGELOG.md',
+  'package.json',
   '.gitignore',
   '.github/PULL_REQUEST_TEMPLATE.md',
+  'bin/team-workflow.mjs',
   'docs/release.md',
-  'docs/piano-plugin.md',
-  'docs/copertura-articolo.md',
   'scripts/rilascia.ps1',
   'core/README.md',
   'core/skills/team-workflow/SKILL.md',
   'core/skills/team-debug/SKILL.md',
   'core/rules/GUIDELINES.md',
   'core/rules/commit-convention.md',
+  'core/commands/team-plan.md',
+  'core/commands/team-prd.md',
+  'core/commands/team-debug.md',
+  'core/commands/team-review.md',
+  'core/commands/team-pr.md',
+  'core/agents/team-reviewer.md',
+  'core/agents/team-verifier.md',
   'core/templates/PRD.md',
   'core/templates/flusso-utente.md',
   'core/templates/verifica.md',
@@ -45,6 +52,8 @@ const fileObbligatori = [
   'core/templates/learning-log.md',
   'core/templates/PULL_REQUEST_TEMPLATE.md',
   'tests/core.test.mjs',
+  'tests/adattatori.test.mjs',
+  'tests/cli.test.mjs',
 ]
 
 test('tutti i file del nucleo e del repository esistono', () => {

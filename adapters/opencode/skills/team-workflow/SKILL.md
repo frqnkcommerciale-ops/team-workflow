@@ -17,7 +17,7 @@ In caso di conflitto, le istruzioni esplicite già presenti nel repository hanno
 
 ## Principi
 
-- L'agente è un copilota: vision, decisioni di prodotto e responsabilità restano del team.
+- Sei un copilota: vision, decisioni di prodotto e responsabilità restano del team.
 - Prima di costruire, verifica che il problema esista e che l'utente sia chiaro.
 - Lavora in slice piccoli, completi e verificabili.
 - Nessuna affermazione di completamento senza evidenza: comandi, test o verifica manuale.
