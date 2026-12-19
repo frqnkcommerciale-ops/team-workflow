@@ -1,6 +1,8 @@
 # Nucleo condiviso Team Workflow
 
-Questa cartella contiene l'unica fonte di verità del plugin, indipendente da Claude CLI e OpenCode CLI. Il plugin è **globale**: si installa una volta per macchina e vale per ogni progetto. Non richiede copie, compilazioni o file di configurazione nei repository.
+Questa cartella contiene l'unica fonte del plugin. Skill, comandi, agenti, regole e template sono indipendenti dal CLI e vengono convertiti negli adattatori da `npm run sync`.
+
+Il plugin è globale: si installa una volta per macchina, vale per ogni progetto e non richiede copie, compilazioni o file di configurazione nei repository.
 
 ## Struttura
 
@@ -21,14 +23,14 @@ Questa cartella contiene l'unica fonte di verità del plugin, indipendente da Cl
 
 ## Uso su qualsiasi progetto
 
-1. Installare il plugin una volta per macchina con `npx team-workflow install`.
-2. Aprire un progetto qualsiasi senza copiare nulla.
-3. Attivare Team Workflow nella sessione con `/team-toggle`.
-4. All'inizio di ogni attività l'agente rileva automaticamente stack, comandi, struttura e convenzioni dal repository.
-5. Nessuna sezione da compilare, nessun `AGENTS.md` obbligatorio, nessun file di configurazione del workflow.
+1. Installa il plugin una volta per macchina con `npx team-workflow install`.
+2. Apri un progetto senza copiare file.
+3. Attiva il workflow nella sessione con `/team-toggle`.
+4. All'inizio di ogni attività l'agente ricava dal repository stack, comandi, struttura e convenzioni.
+5. Non devi compilare sezioni o preparare un `AGENTS.md`. Il workflow non usa file di configurazione nel progetto.
 
-I template in `templates/` sono strumenti interni del workflow: l'agente li usa per produrre PRD, verifica o PR nella conversazione, nella issue o nella pull request. Non sono configurazione da preparare prima.
+I template in `templates/` sono strumenti interni. L'agente li usa per produrre PRD, flussi utente, verifiche e pull request nella conversazione o nella issue. Non sono configurazione da preparare prima.
 
 ## Sviluppo
 
-Dopo ogni modifica al nucleo, rigenera gli adattatori con `npm run sync` e verifica tutto con `npm test` e `npm run sync -- --check`.
+Quando modifichi `core/`, rigenera gli adattatori con `npm run sync`. Poi esegui `npm test` e `npm run sync -- --check`.

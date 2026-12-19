@@ -6,38 +6,40 @@
 [![Node.js >= 22](https://img.shields.io/badge/Node.js-%3E%3D22-3c873a.svg)](https://nodejs.org)
 [![Verifica](https://github.com/frqnkcommerciale-ops/team-workflow/actions/workflows/verifica.yml/badge.svg)](https://github.com/frqnkcommerciale-ops/team-workflow/actions/workflows/verifica.yml)
 
-Plugin globale di workflow aziendale per **Claude CLI** e **OpenCode CLI**. Installi una volta sola e lavori su qualsiasi progetto: nessun file di configurazione da copiare o compilare.
+Plugin globale di workflow per **Claude CLI** e **OpenCode CLI**. Si installa una volta per macchina e lavora su qualsiasi repository, senza file di configurazione da copiare o compilare.
 
-Trasforma l'agente AI in un membro del team: valida il problema, pianifica, implementa, verifica e prepara pull request pulite. Ogni sessione parte disattivata; `/team-toggle` attiva le linee guida solo quando servono.
+Quando Team Workflow è attivo, l'agente segue sempre lo stesso ciclo: controlla il problema, pianifica a slice, implementa, verifica e prepara una pull request leggibile. Ogni sessione parte disattivata. `/team-toggle` carica le linee guida solo quando servono.
 
 ## Perché Team Workflow
 
-| Senza Team Workflow | Con Team Workflow |
+Le regole aziendali finiscono spesso in chat, README e memoria dell'agente, quindi cambiano da progetto a progetto. Team Workflow le sposta in un plugin unico, installato a livello macchina.
+
+| Cosa cambia | Risultato |
 | --- | --- |
-| Regole sparse tra chat, README e memoria dell'agente | Linee guida globali applicate con continuità |
-| Implementazioni che partono prima di capire il problema | Validazione, PRD breve e pianificazione a slice |
-| Debug improvvisato e tentativi alla cieca | Debug sistematico con ipotesi, prove e test di regressione |
-| Commit e PR incoerenti tra progetti | Commit Conventional in italiano e template PR completo |
-| Configurazione da ricopiare in ogni repository | Zero configurazione nel progetto |
+| Linee guida | Le stesse regole in ogni sessione attiva, indipendentemente dal repository |
+| Pianificazione | Prima del codice servono validazione del problema, PRD breve e slice verticali |
+| Debug | Ipotesi e prove sono tracciate, con test di regressione quando si corregge un bug |
+| Commit e PR | Messaggi Conventional in italiano e template PR compilato |
+| Configurazione | Zero file da creare nel progetto |
 
 ## Installazione
 
-Requisiti: Node.js 22 o superiore; Claude CLI e/o OpenCode CLI.
+Requisiti: Node.js 22 o superiore, Claude CLI e/o OpenCode CLI.
 
 ```sh
 npx team-workflow install
 ```
 
-Il comando installa il plugin in OpenCode e in Claude CLI, rilevando i CLI presenti. Per scegliere un solo CLI:
+Il comando rileva i CLI presenti e installa il plugin in OpenCode e Claude CLI. Per scegliere un solo CLI:
 
 ```sh
 npx team-workflow install --target opencode
 npx team-workflow install --target claude
 ```
 
-In alternativa, senza passare dal registro npm:
+Se preferisci evitare il registro npm:
 
-```powershell
+```sh
 npx github:frqnkcommerciale-ops/team-workflow install
 ```
 
@@ -55,9 +57,9 @@ Pacchetto npm: [`team-workflow`](https://www.npmjs.com/package/team-workflow).
 ## Avvio rapido
 
 1. Installa il plugin con `npx team-workflow install`.
-2. Apri un progetto qualsiasi e avvia una sessione.
-3. Attiva Team Workflow nella sessione con `/team-toggle`.
-4. Usa un comando per iniziare.
+2. Apri un progetto e avvia una sessione.
+3. Attiva il workflow con `/team-toggle`.
+4. Parti da un comando.
 
 ```text
 /team-toggle
@@ -71,11 +73,9 @@ In Claude CLI anteponi `/team-workflow:` ai comandi, per esempio `/team-workflow
 
 ## Come funziona
 
-- Ogni sessione parte con Team Workflow **disattivato**.
-- `/team-toggle` attiva le linee guida nella sessione corrente; eseguilo di nuovo per disattivarle.
-- Quando è attivo, l'agente riceve le linee guida globali e la convenzione commit.
-- All'inizio di ogni attività l'agente rileva stack, comandi, struttura e convenzioni dal repository.
-- Nessuna configurazione richiesta nel progetto; eventuali `README` o `AGENTS.md` esistenti sono letti come contesto.
+Ogni sessione parte con Team Workflow **disattivato**. `/team-toggle` aggiunge alla sessione corrente le linee guida globali e la convenzione commit. Eseguilo di nuovo per rimuoverle.
+
+Con il workflow attivo, l'agente legge stack, comandi, struttura e convenzioni direttamente dal repository. Non crea file di configurazione. Eventuali `README` o `AGENTS.md` già presenti vengono trattati come contesto.
 
 ```mermaid
 flowchart LR
@@ -92,7 +92,7 @@ flowchart LR
 
 ### Claude CLI
 
-- Plugin `team-workflow` con hook `SessionStart`, `UserPromptExpansion` e `UserPromptSubmit`: ogni sessione parte disattivata, `/team-workflow:team-toggle` attiva o disattiva le linee guida globali nella sessione corrente.
+- Plugin `team-workflow` con gli hook `SessionStart`, `UserPromptExpansion` e `UserPromptSubmit`. Ogni sessione parte disattivata e `/team-workflow:team-toggle` attiva o disattiva le linee guida globali nella sessione corrente.
 - Skill `team-workflow` e `team-debug`.
 - Comandi `/team-workflow:team-toggle`, `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`.
 - Agenti `team-workflow:team-reviewer` e `team-workflow:team-verifier`.
@@ -127,14 +127,14 @@ tests/                 test di nucleo, adattatori, CLI e rilascio
 docs/                  procedura di rilascio e pubblicazione npm
 ```
 
-`core/` è la fonte unica: skill, comandi, agenti, regole e template vivono qui. Dopo ogni modifica esegui `npm run sync` per rigenerare gli adattatori; non modificare i file generati a mano. Dettagli in [`adapters/README.md`](adapters/README.md) e [`core/README.md`](core/README.md).
+`core/` contiene la fonte unica: skill, comandi, agenti, regole e template. Dopo una modifica lancia `npm run sync` per rigenerare gli adattatori. I file sotto `adapters/` non vanno modificati a mano. Dettagli in [`adapters/README.md`](adapters/README.md) e [`core/README.md`](core/README.md).
 
 ## Sicurezza e privacy
 
-- Dopo l'installazione, durante l'uso tutto funziona in locale: nessuna telemetria, nessun servizio esterno e nessun dato inviato fuori dalla macchina.
-- Le linee guida vengono applicate solo alle sessioni in cui Team Workflow è attivo.
-- Le regole richiedono revisione dedicata per autenticazione, permessi e migrazioni dei dati, backup prima di operazioni distruttive e nessun segreto nel repository.
-- L'installer scrive solo nella configurazione globale del CLI selezionato e non modifica i progetti.
+- Dopo l'installazione l'uso resta in locale. Il plugin non invia telemetria, non chiama servizi esterni e non manda dati fuori dalla macchina.
+- Team Workflow applica le linee guida solo nelle sessioni attive.
+- Le regole impongono revisione dedicata per autenticazione, permessi e migrazioni dati. Richiedono backup prima di operazioni distruttive e vietano segreti nel repository.
+- L'installer scrive solo nella configurazione globale del CLI selezionato. Non tocca i progetti.
 
 ## Sviluppo
 
@@ -144,7 +144,7 @@ npm run sync
 npm run sync -- --check
 ```
 
-`npm test` verifica nucleo, adattatori, installer e configurazione di rilascio. La CI esegue gli stessi controlli su Node.js 22 e 24 a ogni push su `main` e a ogni pull request verso `main`. Rilascio, configurazione di `NPM_TOKEN` e deploy npm in [`docs/release.md`](docs/release.md).
+`npm test` copre nucleo, adattatori, installer e configurazione di rilascio. La CI esegue gli stessi controlli su Node.js 22 e 24 per ogni push su `main` e per ogni pull request verso `main`. Procedura di rilascio, configurazione di `NPM_TOKEN` e deploy npm in [`docs/release.md`](docs/release.md).
 
 ## Licenza
 
