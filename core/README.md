@@ -21,7 +21,7 @@ Questa cartella contiene l'unica fonte di verità del plugin, indipendente da Cl
 
 ## Uso su qualsiasi progetto
 
-1. Installare il plugin una volta per macchina (adattatori CLI nello Step 3; per OpenCode vedi il README).
+1. Installare il plugin una volta per macchina con `npx github:frqnkcommerciale-ops/team-workflow install`.
 2. Aprire un progetto qualsiasi senza copiare nulla.
 3. All'inizio di ogni attività l'agente rileva automaticamente stack, comandi, struttura e convenzioni dal repository.
 4. Nessuna sezione da compilare, nessun `AGENTS.md` obbligatorio, nessun file di configurazione del workflow.

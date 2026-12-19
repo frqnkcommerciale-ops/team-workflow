@@ -1,83 +1,72 @@
 # Team Workflow
 
-Plugin globale di workflow aziendale per **Claude CLI** e **OpenCode CLI**. Si installa una volta per macchina e vale per ogni progetto: nessun file da copiare, nessuna configurazione da compilare, nessun `AGENTS.md` obbligatorio.
-
-Fornisce all'agente:
-- linee guida globali sempre attive: rilevamento automatico del progetto, prodotto, pianificazione, implementazione, debug, verifica, revisione, commit e PR;
-- regole vincolanti su commenti e commit in italiano, sicurezza, backup dati e controllo costi;
-- skill `team-workflow` e `team-debug`;
-- comandi rapidi `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`;
-- agenti di revisione `team-reviewer` e verifica `team-verifier`.
-
-Allo sviluppatore fornisce un workflow ripetibile: apri un progetto qualsiasi, chiedi un'attività, approvi piano e verifica, fai merge.
+Plugin globale di workflow per **Claude CLI** e **OpenCode CLI**. Installi una volta sola e lavori su qualsiasi progetto: nessun file di configurazione da copiare o compilare.
 
 ## Installazione
 
-### Claude CLI
-
-Dentro Claude Code:
-
-```text
-/plugin install team-workflow --marketplace frqnkcommerciale-ops/team-workflow
-```
-
-Oppure dal repository locale:
+Requisiti: Node.js 18 o superiore; Claude CLI e/o OpenCode CLI.
 
 ```powershell
-.\scripts\installa-claude.ps1
+npx github:frqnkcommerciale-ops/team-workflow install
 ```
 
-Il plugin inietta le linee guida globali a ogni avvio sessione tramite hook `SessionStart` e carica skill, comandi e agenti senza file di progetto. I comandi sono namespaciati: `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`.
+Il comando installa il plugin in OpenCode e in Claude CLI, rilevando i CLI presenti. Per scegliere un solo CLI:
+
+```powershell
+npx github:frqnkcommerciale-ops/team-workflow install --target opencode
+npx github:frqnkcommerciale-ops/team-workflow install --target claude
+```
+
+Opzioni:
+
+| Opzione | Valore predefinito | Descrizione |
+| --- | --- | --- |
+| `--target` | `all` | CLI da installare: `all`, `opencode` o `claude` |
+| `--opencode-dir` | `~/.config/opencode` | Cartella di configurazione OpenCode |
+| `--claude-source` | `frqnkcommerciale-ops/team-workflow` | Sorgente marketplace Claude |
+
+Dopo la pubblicazione su npm lo stesso comando è disponibile anche come `npx team-workflow install`.
+
+## Cosa installa
+
+### Claude CLI
+- Plugin `team-workflow` con hook `SessionStart`: le linee guida globali entrano nel contesto di ogni sessione.
+- Skill `team-workflow` e `team-debug`.
+- Comandi `/team-workflow:team-plan`, `/team-workflow:team-prd`, `/team-workflow:team-debug`, `/team-workflow:team-review`, `/team-workflow:team-pr`.
+- Agenti `team-workflow:team-reviewer` e `team-workflow:team-verifier`.
 
 ### OpenCode CLI
+- Plugin `team-workflow` in `~/.config/opencode/plugins/team-workflow`, visibile in `/plugins` e in `opencode plugin list`.
+- Skill `team-workflow` e `team-debug`.
+- Comandi `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
+- Agenti `team-reviewer` e `team-verifier`.
+
+### Pulizia automatica
+- Rimuove il vecchio blocco `team-workflow` da `AGENTS.md` di OpenCode, se presente.
+- Rimuove la vecchia skill OpenCode `company-workflow`, se presente.
+
+## Comandi
+
+| Comando OpenCode | Comando Claude CLI | Uso |
+| --- | --- | --- |
+| `/team-plan` | `/team-workflow:team-plan` | Pianifica in slice piccoli senza modificare file |
+| `/team-prd` | `/team-workflow:team-prd` | Crea PRD breve e flusso utente |
+| `/team-debug` | `/team-workflow:team-debug` | Avvia il debug sistematico |
+| `/team-review` | `/team-workflow:team-review` | Rivede il diff in sola lettura |
+| `/team-pr` | `/team-workflow:team-pr` | Prepara verifica, commit e pull request |
+
+## Come funziona
+
+- All'inizio di ogni attività l'agente rileva stack, comandi, struttura e convenzioni dal repository.
+- Guideline globali: validazione, PRD, flusso utente, pianificazione, implementazione, debug, verifica, revisione, commit e PR.
+- Regole fisse: commenti e commit in italiano, sicurezza dei dati, backup prima di operazioni distruttive, controllo costi.
+- Nessuna configurazione richiesta nel progetto; eventuali `README` o `AGENTS.md` esistenti sono letti come contesto.
+
+## Sviluppo
 
 ```powershell
-.\scripts\installa-opencode.ps1
+npm test
+npm run sync -- --check
 ```
 
-Lo script installa:
-- il plugin OpenCode in `~/.config/opencode/plugins/team-workflow`, visibile in `/plugins` e in `opencode plugin list`, che inietta le linee guida globali nel contesto di ogni sessione;
-- skill, comandi e agenti in `~/.config/opencode`;
-- rimuove l'eventuale vecchio blocco `team-workflow` da `AGENTS.md`, ora non più necessario.
-
-Comandi disponibili: `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
-
-## Struttura del repository
-
-| Percorso | Scopo |
-| --- | --- |
-| `core/` | Fonte unica del comportamento: skill, comandi, agenti, linee guida e template interni |
-| `core/README.md` | Mappa del nucleo e uso globale sui progetti |
-| `core/skills/team-workflow/SKILL.md` | Ciclo di lavoro completo con rilevamento automatico del progetto |
-| `core/skills/team-debug/SKILL.md` | Procedura di debug sistematico |
-| `core/commands/` | Comandi condivisi `/team-*` |
-| `core/agents/` | Agenti condivisi revisore e verificatore |
-| `core/rules/GUIDELINES.md` | Linee guida globali vincolanti per ogni progetto |
-| `core/rules/commit-convention.md` | Convenzione commit del plugin |
-| `core/templates/` | Template interni usati dal workflow, non configurazione progetto |
-| `adapters/claude/` | Plugin Claude CLI: manifest, hook, skill, comandi, agenti generati |
-| `adapters/opencode/` | Adattatore OpenCode CLI con plugin reale in `plugin/team-workflow` e file generati |
-| `adapters/README.md` | Installazione e manutenzione degli adattatori |
-| `.claude-plugin/marketplace.json` | Marketplace Claude CLI del repository |
-| `scripts/sincronizza-adattatori.mjs` | Genera e verifica gli adattatori da `core/` |
-| `scripts/installa-claude.ps1` | Installa il plugin in Claude CLI |
-| `scripts/installa-opencode.ps1` | Installa il plugin in OpenCode CLI |
-| `scripts/rilascia.ps1` | Crea tag e release GitHub |
-| `tests/` | Test di nucleo e adattatori |
-| `docs/piano-plugin.md` | Piano e roadmap del plugin |
-| `docs/copertura-articolo.md` | Matrice di copertura dell'articolo di riferimento |
-| `docs/release.md` | Procedura di rilascio |
-| `AGENTS.md` | Regole per chi contribuisce a questo repository |
-
-## Sviluppo e verifica
-
-```powershell
-node --test tests/*.test.mjs
-node scripts/sincronizza-adattatori.mjs --check
-```
-
-Dopo ogni modifica a `core/` rigenera gli adattatori con `node scripts/sincronizza-adattatori.mjs`.
-
-## Manutenzione
-
-Il comportamento vive solo in `core/`. Per cambiare una regola si modifica il nucleo, si rigenerano gli adattatori e si aggiornano i test. Ogni modifica è una pull request con la checklist standard. Vedi [`docs/release.md`](docs/release.md) per i rilasci.
+`core/` è la fonte unica; dopo ogni modifica esegui `npm run sync` per rigenerare gli adattatori. Dettagli in [`adapters/README.md`](adapters/README.md). Rilascio in [`docs/release.md`](docs/release.md).

@@ -1,11 +1,11 @@
-// Plugin OpenCode CLI Team Workflow: inietta le linee guida globali nel contesto di ogni sessione.
+// Plugin OpenCode CLI Team Workflow: iniezione delle linee guida globali nel contesto di ogni sessione.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const radice = dirname(fileURLToPath(import.meta.url))
 
-/** Compone il testo di contesto globale letto dai file del plugin. */
+/** Composizione del testo di contesto globale letto dai file del plugin. */
 function leggiContesto() {
   const lineeGuida = readFileSync(join(radice, 'rules', 'GUIDELINES.md'), 'utf8')
   const convenzioneCommit = readFileSync(join(radice, 'rules', 'commit-convention.md'), 'utf8')

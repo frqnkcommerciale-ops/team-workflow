@@ -1,4 +1,4 @@
-// Hook Claude CLI SessionStart: aggiunge le linee guida globali Team Workflow al contesto della sessione.
+// Hook Claude CLI SessionStart: aggiunta delle linee guida globali Team Workflow al contesto della sessione.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

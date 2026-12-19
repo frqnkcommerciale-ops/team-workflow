@@ -6,7 +6,7 @@ Il plugin è globale: si installa una volta per macchina e vale per tutti i prog
 
 ## 1. Rilevamento automatico del progetto
 
-All'inizio di ogni attività l'agente ricava dal repository, senza chiedere compilazioni manuali:
+All'inizio di ogni attività ricava dal repository, senza chiedere compilazioni manuali:
 
 - linguaggio, framework, versioni e dipendenze;
 - comandi di avvio, build, test e lint;
@@ -14,7 +14,7 @@ All'inizio di ogni attività l'agente ricava dal repository, senza chiedere comp
 - naming, design e convenzioni già presenti;
 - istruzioni esistenti nel repository (`README`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`).
 
-Se un dato non è deducibile dal repository, l'agente lo chiede durante la pianificazione del task. Non crea file di configurazione del workflow nel progetto. Le istruzioni già presenti nel repository sono lette come contesto, ma non sono obbligatorie.
+Se un dato non è deducibile dal repository, chiedilo durante la pianificazione del task. Non creare file di configurazione del workflow nel progetto. Le istruzioni già presenti nel repository vanno lette come contesto, senza obbligo di crearle.
 
 ### Divieti universali del progetto
 

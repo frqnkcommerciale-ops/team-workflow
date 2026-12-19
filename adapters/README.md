@@ -2,12 +2,21 @@
 
 Gli adattatori traducono il nucleo `core/` nei formati di Claude CLI e OpenCode CLI. Skill, comandi, agenti e regole degli adattatori sono generati da `scripts/sincronizza-adattatori.mjs`: non modificarli a mano.
 
-## Claude CLI
-
-Installazione globale utente:
+## Installazione consigliata
 
 ```powershell
-claude plugin install team-workflow --marketplace frqnkcommerciale-ops/team-workflow
+npx github:frqnkcommerciale-ops/team-workflow install
+```
+
+Opzioni: `--target opencode|claude`, `--opencode-dir <cartella>`, `--claude-source <owner/repo>`.
+
+## Claude CLI
+
+Installazione manuale equivalente:
+
+```powershell
+claude plugin marketplace add frqnkcommerciale-ops/team-workflow
+claude plugin install team-workflow@team-workflow
 ```
 
 Oppure dall'ultima versione locale del repository:
@@ -24,7 +33,7 @@ Il plugin fornisce:
 
 ## OpenCode CLI
 
-Installazione globale:
+Installazione manuale equivalente:
 
 ```powershell
 .\scripts\installa-opencode.ps1
