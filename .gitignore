@@ -1,0 +1,18 @@
+# Segreti e configurazioni locali
+.env
+.env.*
+*.pem
+*.key
+
+# Dipendenze e build
+node_modules/
+dist/
+build/
+out/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
