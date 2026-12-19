@@ -4,15 +4,15 @@ Il repository usa il versionamento semantico (`X.Y.Z`), i tag Git con prefisso `
 
 ## Configurazione una volta sola
 
-1. Crea un token npm con permesso di pubblicazione per il pacchetto `team-workflow`.
+1. Crea un token npm granulare con permesso di pubblicazione per il pacchetto `team-workflow`, opzione `Bypass two-factor authentication (2FA)` attiva e una scadenza annotata.
 2. Salvalo come secret GitHub `NPM_TOKEN` nel repository `frqnkcommerciale-ops/team-workflow`:
    ```powershell
    gh secret set NPM_TOKEN --repo frqnkcommerciale-ops/team-workflow
    ```
-   Non salvare mai il token nel repository.
+   Non salvare mai il token nel repository. Ruota il token prima della scadenza ripetendo questo passaggio.
 3. Verifica che il workflow `Pubblica su npm` sia visibile nella scheda Actions.
 
-Il workflow usa `NPM_TOKEN` per l'autenticazione su npm e `id-token: write` per firmare la pubblicazione con provenance GitHub.
+Il workflow usa `NPM_TOKEN` per l'autenticazione su npm e `id-token: write` per firmare la pubblicazione con provenance GitHub. Se abiliti la 2FA sull'account, valuta di passare a trusted publishing OIDC dopo la prima pubblicazione.
 
 ## Procedura di rilascio
 
@@ -35,7 +35,7 @@ Il workflow usa `NPM_TOKEN` per l'autenticazione su npm e `id-token: write` per 
    npm view team-workflow version
    npx team-workflow --help
    ```
-   Controlla anche la scheda Actions, la pagina Releases del repository e la pagina npm del pacchetto.
+   Controlla anche la scheda Actions, la pagina Releases del repository e la pagina npm del pacchetto. Con lo staged publishing di npm, subito dopo la pubblicazione può comparire il segnaposto `0.0.0-stage` e la nuova versione può richiedere qualche minuto o l'approvazione del maintainer dalla sezione `Staged Packages`.
 
 Se una release GitHub non avvia il workflow, avvialo manualmente dalla scheda Actions dopo aver verificato che la versione di `package.json` non sia già presente su npm: il registro rifiuta versioni già pubblicate.
 
