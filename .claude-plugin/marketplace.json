@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "team-workflow",
+  "description": "Workflow aziendale globale e linee guida per agenti AI su progetti diversi",
+  "owner": {
+    "name": "frqnkcommerciale-ops",
+    "email": "frqnkcommerciale-ops@users.noreply.github.com"
+  },
+  "plugins": [
+    {
+      "name": "team-workflow",
+      "description": "Linee guida globali, skill, comandi e agenti di revisione e verifica del workflow aziendale",
+      "author": {
+        "name": "frqnkcommerciale-ops"
+      },
+      "source": "./adapters/claude",
+      "category": "workflow",
+      "homepage": "https://github.com/frqnkcommerciale-ops/team-workflow"
+    }
+  ]
+}

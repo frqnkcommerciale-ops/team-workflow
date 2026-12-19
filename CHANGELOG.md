@@ -11,7 +11,12 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il v
 - Matrice di copertura rispetto all'articolo di riferimento.
 - Workflow locale di rilascio con tag e creazione release GitHub.
 - Nucleo condiviso `core/`: skill `team-workflow`, skill `team-debug`, linee guida globali, convenzione commit e template interni del workflow.
-- Test automatici del nucleo con Node.js.
+- Comandi condivisi `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr`.
+- Agenti condivisi `team-reviewer` e `team-verifier`.
+- Adattatore Claude CLI con manifest plugin, marketplace, hook `SessionStart` che inietta le linee guida, skill, comandi e agenti.
+- Adattatore OpenCode CLI con installer globale, skill, comandi, agenti e blocco linee guida in `AGENTS.md`.
+- Script `sincronizza-adattatori.mjs` per generare e verificare gli adattatori dal nucleo.
+- Test automatici del nucleo e degli adattatori con Node.js.
 
 ### Cambiato
 - Modello globale: il plugin vale per ogni progetto senza copiare o compilare file di configurazione.
