@@ -1,29 +1,27 @@
 # Nucleo condiviso Team Workflow
 
-Questa cartella contiene l'unica fonte di verità del comportamento del plugin, indipendente da Claude CLI e OpenCode CLI. Gli adattatori in fase di sviluppo tradurranno questi contenuti nei formati supportati dai singoli CLI senza duplicare regole.
+Questa cartella contiene l'unica fonte di verità del plugin, indipendente da Claude CLI e OpenCode CLI. Il plugin è **globale**: si installa una volta per macchina e vale per ogni progetto. Non richiede copie, compilazioni o file di configurazione nei repository.
 
 ## Struttura
 
 | Percorso | Contenuto |
 | --- | --- |
-| `skills/team-workflow/SKILL.md` | Ciclo di lavoro completo: prodotto, pianificazione, implementazione, debug, verifica, review, commit e PR |
+| `skills/team-workflow/SKILL.md` | Ciclo di lavoro completo: rilevamento progetto, prodotto, pianificazione, implementazione, debug, verifica, review, commit e PR |
 | `skills/team-debug/SKILL.md` | Procedura di debug sistematico |
-| `rules/AGENTS.md` | Template delle regole AI da adattare a ogni progetto |
-| `rules/CONTRIBUTING.md` | Template delle linee guida per sviluppatori |
-| `rules/commit-convention.md` | Convenzione commit da copiare in `docs/commit-convention.md` |
-| `templates/PRD.md` | PRD breve per funzionalità nuove |
-| `templates/flusso-utente.md` | Flusso utente con stati, errori e passi successivi |
-| `templates/verifica.md` | Checklist di verifica con evidenza |
-| `templates/decision-log.md` | Registro decisioni |
-| `templates/learning-log.md` | Registro lezioni |
-| `templates/PULL_REQUEST_TEMPLATE.md` | Template pull request da copiare in `.github/PULL_REQUEST_TEMPLATE.md` |
+| `rules/GUIDELINES.md` | Linee guida globali vincolanti per ogni progetto |
+| `rules/commit-convention.md` | Convenzione commit del plugin |
+| `templates/PRD.md` | Template interno per il PRD breve generato dall'agente |
+| `templates/flusso-utente.md` | Template interno per il flusso utente |
+| `templates/verifica.md` | Template interno per la verifica con evidenza |
+| `templates/decision-log.md` | Template per registrare decisioni quando servono |
+| `templates/learning-log.md` | Template per annotare lezioni riutilizzabili |
+| `templates/PULL_REQUEST_TEMPLATE.md` | Template interno per la pull request |
 
-## Applicazione a un progetto nuovo
+## Uso su qualsiasi progetto
 
-1. Copia `rules/AGENTS.md` e `rules/CONTRIBUTING.md` nella radice del progetto.
-2. Copia `rules/commit-convention.md` in `docs/commit-convention.md`.
-3. Copia `templates/PULL_REQUEST_TEMPLATE.md` in `.github/PULL_REQUEST_TEMPLATE.md`.
-4. Copia i template `PRD.md`, `flusso-utente.md`, `verifica.md`, `decision-log.md` e `learning-log.md` in `docs/`.
-5. Compila in `AGENTS.md` la sezione "Contesto del progetto" prima di scrivere codice.
+1. Installare il plugin una volta per macchina (adattatori CLI nello Step 3; per OpenCode vedi il README).
+2. Aprire un progetto qualsiasi senza copiare nulla.
+3. All'inizio di ogni attività l'agente rileva automaticamente stack, comandi, struttura e convenzioni dal repository.
+4. Nessuna sezione da compilare, nessun `AGENTS.md` obbligatorio, nessun file di configurazione del workflow.
 
-I percorsi di installazione automatici per Claude CLI e OpenCode CLI saranno aggiunti negli adattatori.
+I template in `templates/` sono strumenti interni del workflow: l'agente li usa per produrre PRD, verifica o PR nella conversazione, nella issue o nella pull request. Non sono configurazione da preparare prima.
