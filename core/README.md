@@ -8,6 +8,8 @@ Questa cartella contiene l'unica fonte di verità del plugin, indipendente da Cl
 | --- | --- |
 | `skills/team-workflow/SKILL.md` | Ciclo di lavoro completo: rilevamento progetto, prodotto, pianificazione, implementazione, debug, verifica, review, commit e PR |
 | `skills/team-debug/SKILL.md` | Procedura di debug sistematico |
+| `commands/` | Comandi condivisi `/team-plan`, `/team-prd`, `/team-debug`, `/team-review`, `/team-pr` |
+| `agents/` | Agenti condivisi `team-reviewer` e `team-verifier` |
 | `rules/GUIDELINES.md` | Linee guida globali vincolanti per ogni progetto |
 | `rules/commit-convention.md` | Convenzione commit del plugin |
 | `templates/PRD.md` | Template interno per il PRD breve generato dall'agente |
