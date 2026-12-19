@@ -21,9 +21,14 @@ Questa cartella contiene l'unica fonte di verità del plugin, indipendente da Cl
 
 ## Uso su qualsiasi progetto
 
-1. Installare il plugin una volta per macchina con `npx github:frqnkcommerciale-ops/team-workflow install`.
+1. Installare il plugin una volta per macchina con `npx team-workflow install`.
 2. Aprire un progetto qualsiasi senza copiare nulla.
-3. All'inizio di ogni attività l'agente rileva automaticamente stack, comandi, struttura e convenzioni dal repository.
-4. Nessuna sezione da compilare, nessun `AGENTS.md` obbligatorio, nessun file di configurazione del workflow.
+3. Attivare Team Workflow nella sessione con `/team-toggle`.
+4. All'inizio di ogni attività l'agente rileva automaticamente stack, comandi, struttura e convenzioni dal repository.
+5. Nessuna sezione da compilare, nessun `AGENTS.md` obbligatorio, nessun file di configurazione del workflow.
 
 I template in `templates/` sono strumenti interni del workflow: l'agente li usa per produrre PRD, verifica o PR nella conversazione, nella issue o nella pull request. Non sono configurazione da preparare prima.
+
+## Sviluppo
+
+Dopo ogni modifica al nucleo, rigenera gli adattatori con `npm run sync` e verifica tutto con `npm test` e `npm run sync -- --check`.

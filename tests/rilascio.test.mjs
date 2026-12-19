@@ -47,6 +47,43 @@ test('lo script di rilascio controlla versione, branch e allineamento con origin
   assert.match(script, /Pubblica su npm/)
 })
 
+test('il workflow di verifica esegue test e controllo adattatori su push e pull request', () => {
+  const workflow = leggi('.github/workflows/verifica.yml')
+  assert.match(workflow, /push:\s*\n\s*branches: \[main\]/)
+  assert.match(workflow, /pull_request:\s*\n\s*branches: \[main\]/)
+  assert.match(workflow, /node-version: \[22, 24\]/)
+  assert.match(workflow, /npm test/)
+  assert.match(workflow, /npm run sync -- --check/)
+})
+
+test('la pagina pubblica del repository presenta valore, installazione e architettura', () => {
+  const readme = leggi('README.md')
+  assert.match(readme, /^# Team Workflow\n/)
+  assert.match(readme, /shields\.io\/npm\/v\/team-workflow/)
+  assert.match(readme, /actions\/workflows\/verifica\.yml\/badge\.svg/)
+  assert.match(readme, /## Perché Team Workflow/)
+  assert.match(readme, /## Avvio rapido/)
+  assert.match(readme, /```mermaid/)
+  assert.match(readme, /## Architettura/)
+  assert.match(readme, /## Sicurezza e privacy/)
+  assert.match(readme, /## Sviluppo/)
+  assert.match(readme, /## Licenza/)
+})
+
+test('la documentazione pubblica non espone nomi legacy o dettagli interni obsoleti', () => {
+  const documenti = [
+    'README.md',
+    'core/README.md',
+    'adapters/README.md',
+    'docs/release.md',
+  ]
+  for (const percorso of documenti) {
+    const contenuto = leggi(percorso).toLowerCase()
+    assert.ok(!contenuto.includes('company-workflow'), `${percorso} contiene company-workflow`)
+    assert.ok(!contenuto.includes('company-playbook'), `${percorso} contiene company-playbook`)
+  }
+})
+
 test('documentazione e changelog descrivono il rilascio 0.1.0 e il deploy npm', () => {
   const rilascio = leggi('docs/release.md')
   assert.match(rilascio, /NPM_TOKEN/)

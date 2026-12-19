@@ -32,6 +32,7 @@ const fileObbligatori = [
   'LICENSE',
   '.github/PULL_REQUEST_TEMPLATE.md',
   '.github/workflows/pubblica-npm.yml',
+  '.github/workflows/verifica.yml',
   'bin/team-workflow.mjs',
   'docs/release.md',
   'scripts/rilascia.ps1',

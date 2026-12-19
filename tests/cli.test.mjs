@@ -14,19 +14,18 @@ test('la guida mostra il comando npx e le opzioni di installazione', () => {
     cwd: radice,
     encoding: 'utf8',
   })
+  assert.match(uscita, /npx team-workflow install/)
   assert.match(uscita, /npx github:frqnkcommerciale-ops\/team-workflow install/)
   assert.match(uscita, /--target <all\|opencode\|claude>/)
   assert.match(uscita, /--opencode-dir/)
 })
 
-test('installazione OpenCode crea plugin, skill, comandi, agenti e pulisce la vecchia configurazione', () => {
+test('installazione OpenCode crea plugin, skill, comandi e agenti senza toccare file estranei', () => {
   const cartella = mkdtempSync(join(tmpdir(), 'team-workflow-cli-'))
   try {
-    mkdirSync(join(cartella, 'skills', 'company-workflow'), { recursive: true })
-    writeFileSync(
-      join(cartella, 'AGENTS.md'),
-      '# Regole\n\n<!-- team-workflow:begin -->\nvecchio blocco\n<!-- team-workflow:end -->\n\n## Altro\n',
-    )
+    mkdirSync(join(cartella, 'skills', 'altra-skill'), { recursive: true })
+    writeFileSync(join(cartella, 'skills', 'altra-skill', 'SKILL.md'), '# Altra skill\n')
+    writeFileSync(join(cartella, 'AGENTS.md'), '# Regole\n\n## Altro\n')
 
     execFileSync(
       process.execPath,
@@ -41,12 +40,10 @@ test('installazione OpenCode crea plugin, skill, comandi, agenti e pulisce la ve
     assert.ok(existsSync(join(cartella, 'skills', 'team-debug', 'SKILL.md')))
     assert.ok(existsSync(join(cartella, 'commands', 'team-plan.md')))
     assert.ok(existsSync(join(cartella, 'agents', 'team-reviewer.md')))
-    assert.ok(!existsSync(join(cartella, 'skills', 'company-workflow')))
+    assert.ok(existsSync(join(cartella, 'skills', 'altra-skill', 'SKILL.md')))
 
     const agents = readFileSync(join(cartella, 'AGENTS.md'), 'utf8')
-    assert.ok(!agents.includes('team-workflow:begin'))
-    assert.ok(agents.includes('# Regole'))
-    assert.ok(agents.includes('## Altro'))
+    assert.equal(agents, '# Regole\n\n## Altro\n')
   } finally {
     rmSync(cartella, { recursive: true, force: true })
   }
