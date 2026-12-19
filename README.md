@@ -12,7 +12,7 @@ Quando Team Workflow è attivo, l'agente segue sempre lo stesso ciclo: controlla
 
 ## Perché Team Workflow
 
-Le regole aziendali finiscono spesso in chat, README e memoria dell'agente, quindi cambiano da progetto a progetto. Team Workflow le sposta in un plugin unico, installato a livello macchina.
+Le regole aziendali finiscono spesso in chat, README e memoria dell'agente, quindi cambiano da progetto a progetto. Team Workflow le sposta in un plugin unico, installato sulla macchina.
 
 | Cosa cambia | Risultato |
 | --- | --- |
