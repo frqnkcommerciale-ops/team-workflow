@@ -140,8 +140,8 @@ test('il plugin OpenCode è un pacchetto reale e /team-toggle gestisce le istruz
           },
         },
       },
-      synthetic: async ({ text }) => {
-        sintetici.push(text)
+      synthetic: async ({ sessionID, text, description }) => {
+        sintetici.push({ sessionID, text, description })
       },
     },
   }
@@ -152,11 +152,25 @@ test('il plugin OpenCode è un pacchetto reale e /team-toggle gestisce le istruz
 
   await definizione.execute({ sessionID: 'sessione-1' })
   assert.ok(voci.has('sessione-1:team-workflow'))
-  assert.match(sintetici.at(-1), /ON/)
+  assert.equal(sintetici.at(-1).text, 'Team Workflow: ON')
+  assert.equal(sintetici.at(-1).description, 'Team Workflow: ON')
 
   await definizione.execute({ sessionID: 'sessione-1' })
   assert.ok(!voci.has('sessione-1:team-workflow'))
-  assert.match(sintetici.at(-1), /OFF/)
+  assert.equal(sintetici.at(-1).text, 'Team Workflow: OFF')
+  assert.equal(sintetici.at(-1).description, 'Team Workflow: OFF')
+
+  // Due invocazioni concorrenti sulla stessa sessione devono produrre un solo toggle.
+  await Promise.all([
+    definizione.execute({ sessionID: 'sessione-2' }),
+    definizione.execute({ sessionID: 'sessione-2' }),
+  ])
+  assert.ok(voci.has('sessione-2:team-workflow'))
+  assert.equal(
+    sintetici.filter((voce) => voce.sessionID === 'sessione-2').length,
+    1,
+    'Il toggle concorrente deve essere eseguito una sola volta',
+  )
 
   assert.ok(existsSync(join(radice, 'adapters/opencode/plugin/team-workflow/rules/GUIDELINES.md')))
 })

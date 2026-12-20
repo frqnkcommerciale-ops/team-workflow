@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const radice = dirname(fileURLToPath(import.meta.url))
 const chiaveIstruzione = 'team-workflow'
 const sessioniAttive = new Set()
+const operazioniInCorso = new Map()
 
 /** Composizione del testo di contesto globale letto dai file del plugin. */
 function leggiContesto() {
@@ -42,6 +43,35 @@ async function istruzionePresente(ctx, sessionID) {
   return sessioniAttive.has(sessionID)
 }
 
+/** Inverte lo stato Team Workflow della sessione e aggiunge la conferma visibile nel transcript. */
+async function invertiSessione(ctx, sessionID) {
+  const entries = ctx?.session?.instructions?.entry
+  const attiva = await istruzionePresente(ctx, sessionID)
+  if (attiva) {
+    if (entries?.remove) await entries.remove({ sessionID, key: chiaveIstruzione })
+    sessioniAttive.delete(sessionID)
+    if (ctx?.session?.synthetic) {
+      await ctx.session.synthetic({
+        sessionID,
+        text: 'Team Workflow: OFF',
+        description: 'Team Workflow: OFF',
+      })
+    }
+    return
+  }
+  if (entries?.put) {
+    await entries.put({ sessionID, key: chiaveIstruzione, value: leggiContesto() })
+  }
+  sessioniAttive.add(sessionID)
+  if (ctx?.session?.synthetic) {
+    await ctx.session.synthetic({
+      sessionID,
+      text: 'Team Workflow: ON',
+      description: 'Team Workflow: ON',
+    })
+  }
+}
+
 export default {
   id: 'team-workflow',
   async setup(ctx) {
@@ -51,23 +81,14 @@ export default {
         name: 'team-toggle',
         description: 'Attiva o disattiva Team Workflow nella sessione corrente',
         execute: async ({ sessionID }) => {
-          const entries = ctx?.session?.instructions?.entry
-          const attiva = await istruzionePresente(ctx, sessionID)
-          if (attiva) {
-            if (entries?.remove) await entries.remove({ sessionID, key: chiaveIstruzione })
-            sessioniAttive.delete(sessionID)
-            if (ctx?.session?.synthetic) {
-              await ctx.session.synthetic({ sessionID, text: 'Team Workflow: OFF' })
-            }
-          } else {
-            if (entries?.put) {
-              await entries.put({ sessionID, key: chiaveIstruzione, value: leggiContesto() })
-            }
-            sessioniAttive.add(sessionID)
-            if (ctx?.session?.synthetic) {
-              await ctx.session.synthetic({ sessionID, text: 'Team Workflow: ON' })
-            }
-          }
+          // Due esecuzioni concorrenti dello stesso comando leggerebbero lo stato prima che l'altra lo aggiorni.
+          const inCorso = operazioniInCorso.get(sessionID)
+          if (inCorso) return inCorso
+          const operazione = invertiSessione(ctx, sessionID).finally(() => {
+            if (operazioniInCorso.get(sessionID) === operazione) operazioniInCorso.delete(sessionID)
+          })
+          operazioniInCorso.set(sessionID, operazione)
+          return operazione
         },
       })
     })
