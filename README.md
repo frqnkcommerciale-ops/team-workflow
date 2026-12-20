@@ -21,6 +21,7 @@ Le regole aziendali finiscono spesso in chat, README e memoria dell'agente, quin
 | Debug | Ipotesi e prove sono tracciate, con test di regressione quando si corregge un bug |
 | Commit e PR | Messaggi Conventional in italiano e template PR compilato |
 | Configurazione | Zero file da creare nel progetto |
+| Aggiornamento | Un comando npm allinea plugin, skill, comandi e agenti all'ultima versione |
 
 ## Installazione
 
@@ -57,17 +58,32 @@ Pacchetto npm: [`team-workflow`](https://www.npmjs.com/package/team-workflow).
 
 ## Aggiornamento
 
-Per aggiornare plugin, skill, comandi e agenti all'ultima versione pubblicata su npm:
+Per aggiornare Team Workflow all'ultima versione pubblicata su npm:
 
 ```sh
 npx team-workflow update
 ```
 
-Il comando richiama `npx team-workflow@latest install` e accetta le stesse opzioni di installazione. Per conoscere la versione in uso:
+Il comando richiama `npx team-workflow@latest install` e:
+
+- scarica l'ultima versione pubblicata del pacchetto npm;
+- aggiorna plugin, skill, comandi e agenti per Claude CLI e OpenCode CLI;
+- lascia intatti gli altri file della configurazione;
+- accetta le stesse opzioni dell'installazione, per esempio `npx team-workflow update --target opencode`.
+
+Per controllare la versione in uso:
 
 ```sh
 npx team-workflow --version
 ```
+
+Se arrivi da una versione precedente alla `0.3.0`, esegui il primo aggiornamento con:
+
+```sh
+npx team-workflow@latest install
+```
+
+Dalla `0.3.0` in poi basta `npx team-workflow update`. In alternativa puoi sempre usare `npx team-workflow@latest install`.
 
 ## Avvio rapido
 
