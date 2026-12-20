@@ -91,6 +91,9 @@ test('README e changelog presentano prodotto, installazione e versione', () => {
   const readme = leggi('README.md')
   assert.match(readme, /npx team-workflow install/)
   assert.match(readme, /npx github:frqnkcommerciale-ops\/team-workflow install/)
+  assert.match(readme, /npx team-workflow update/)
+  assert.match(readme, /npx team-workflow@latest install/)
+  assert.match(readme, /npx team-workflow --version/)
   assert.match(readme, /MIT/)
   assert.match(readme, /team-workflow:team-toggle/)
 
