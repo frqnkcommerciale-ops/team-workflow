@@ -124,7 +124,6 @@ adapters/opencode/     plugin generato per OpenCode CLI
 bin/team-workflow.mjs  installer globale via npx
 scripts/               sincronizzazione adattatori e utility di rilascio
 tests/                 test di nucleo, adattatori, CLI e rilascio
-docs/                  procedura di rilascio e pubblicazione npm
 ```
 
 `core/` contiene la fonte unica: skill, comandi, agenti, regole e template. Dopo una modifica lancia `npm run sync` per rigenerare gli adattatori. I file sotto `adapters/` non vanno modificati a mano. Dettagli in [`adapters/README.md`](adapters/README.md) e [`core/README.md`](core/README.md).
@@ -144,7 +143,7 @@ npm run sync
 npm run sync -- --check
 ```
 
-`npm test` copre nucleo, adattatori, installer e configurazione di rilascio. La CI esegue gli stessi controlli su Node.js 22 e 24 per ogni push su `main` e per ogni pull request verso `main`. Procedura di rilascio, configurazione di `NPM_TOKEN` e deploy npm in [`docs/release.md`](docs/release.md).
+`npm test` copre nucleo, adattatori, installer e configurazione di rilascio. La CI esegue gli stessi controlli su Node.js 22 e 24 per ogni push su `main` e per ogni pull request verso `main`. Il rilascio è automatizzato dai workflow GitHub Actions e dagli script in `scripts/`.
 
 ## Licenza
 
