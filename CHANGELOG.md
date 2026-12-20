@@ -2,10 +2,14 @@
 
 Le novità utili per chi usa Team Workflow. Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e le versioni seguono [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [0.2.1] - 2026-12-20
+
+### Corretto
+- `/team-toggle` in OpenCode mostra la conferma anche in una sessione nuova e vuota e gestisce invii concorrenti senza attivare il workflow due volte.
 
 ### Modificato
-- Rimossa documentazione superflua e polishing di quella esistente.
+- Installazione OpenCode ripulita dalla migrazione legacy: aggiorna plugin, skill, comandi e agenti senza modificare il resto della configurazione.
+- Rimossa documentazione superflua e rifinita quella esistente.
 
 ## [0.1.0] - 2026-12-19
 

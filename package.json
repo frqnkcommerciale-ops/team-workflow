@@ -1,6 +1,6 @@
 {
   "name": "team-workflow",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Plugin globale di workflow aziendale per Claude CLI e OpenCode CLI, senza configurazione per progetto",
   "license": "MIT",
   "author": {

@@ -24,8 +24,9 @@ test('gli adattatori sono allineati al nucleo condiviso', () => {
 
 test('il manifest plugin Claude e il marketplace sono validi e coerenti', () => {
   const plugin = JSON.parse(leggi('adapters/claude/.claude-plugin/plugin.json'))
+  const pacchetto = JSON.parse(leggi('package.json'))
   assert.equal(plugin.name, 'team-workflow')
-  assert.equal(plugin.version, '0.1.0')
+  assert.equal(plugin.version, pacchetto.version)
   assert.ok(plugin.description.length > 10)
 
   const marketplace = JSON.parse(leggi('.claude-plugin/marketplace.json'))
