@@ -2,6 +2,12 @@
 
 Le novità utili per chi usa Team Workflow. Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e le versioni seguono [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+### Aggiunto
+- Comando `npx team-workflow update` per aggiornare plugin, skill, comandi e agenti all'ultima versione pubblicata su npm, inoltrando le opzioni di installazione.
+- Opzione `--version` per mostrare la versione di Team Workflow in uso.
+
 ## [0.2.1] - 2026-12-20
 
 ### Corretto

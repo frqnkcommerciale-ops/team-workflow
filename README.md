@@ -50,9 +50,24 @@ Opzioni:
 | `--target` | `all` | CLI da installare: `all`, `opencode` o `claude` |
 | `--opencode-dir` | `~/.config/opencode` | Cartella di configurazione OpenCode |
 | `--claude-source` | `frqnkcommerciale-ops/team-workflow` | Sorgente marketplace Claude |
+| `-v`, `--version` | - | Mostra la versione di Team Workflow |
 | `-h`, `--help` | - | Mostra l'aiuto |
 
 Pacchetto npm: [`team-workflow`](https://www.npmjs.com/package/team-workflow).
+
+## Aggiornamento
+
+Per aggiornare plugin, skill, comandi e agenti all'ultima versione pubblicata su npm:
+
+```sh
+npx team-workflow update
+```
+
+Il comando richiama `npx team-workflow@latest install` e accetta le stesse opzioni di installazione. Per conoscere la versione in uso:
+
+```sh
+npx team-workflow --version
+```
 
 ## Avvio rapido
 
