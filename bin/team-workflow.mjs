@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Installer da riga di comando per il plugin globale Team Workflow su Claude CLI e OpenCode CLI.
-import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+// Installer e aggiornamento da riga di comando per il plugin globale Team Workflow su Claude CLI e OpenCode CLI.
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,19 +9,22 @@ import { spawnSync } from 'node:child_process'
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const origineOpencode = join(radice, 'adapters', 'opencode')
 const sorgenteClaudePredefinita = 'frqnkcommerciale-ops/team-workflow'
+const versione = JSON.parse(readFileSync(join(radice, 'package.json'), 'utf8')).version
 
 /** Mostra l'aiuto della riga di comando. */
 function mostraAiuto() {
-  console.log(`Team Workflow
+  console.log(`Team Workflow ${versione}
 
 Uso:
   npx team-workflow install
+  npx team-workflow update
   npx github:frqnkcommerciale-ops/team-workflow install
 
 Opzioni:
   --target <all|opencode|claude>  CLI da installare (predefinito: all)
   --opencode-dir <cartella>       Cartella configurazione OpenCode (predefinita: ~/.config/opencode)
   --claude-source <repo>          Sorgente marketplace Claude (predefinita: ${sorgenteClaudePredefinita})
+  -v, --version                   Mostra la versione di Team Workflow
   -h, --help                      Mostra questo aiuto
 `)
 }
@@ -94,6 +97,32 @@ function installaClaude(sorgente) {
   return true
 }
 
+/** Protegge da spazi un argomento passato alla shell di Windows per il comando npx. */
+function argomentoShell(argomento) {
+  if (process.platform !== 'win32' || !/\s/.test(argomento)) return argomento
+  return `"${argomento}"`
+}
+
+/** Esegue npx senza passare argomenti a una shell, per evitare warning e problemi di quoting. */
+function eseguiNpx(argomenti) {
+  if (process.platform === 'win32') {
+    const comando = ['npx', ...argomenti.map(argomentoShell)].join(' ')
+    return spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', comando], {
+      stdio: 'inherit',
+    })
+  }
+  return spawnSync('npx', argomenti, { stdio: 'inherit' })
+}
+
+/** Aggiorna Team Workflow eseguendo l'installer dell'ultima versione pubblicata su npm. */
+function aggiorna(opzioni) {
+  console.log("Aggiornamento di Team Workflow all'ultima versione pubblicata su npm...")
+  const esito = eseguiNpx(['--yes', 'team-workflow@latest', 'install', ...opzioni])
+  if (esito.error) throw esito.error
+  if (esito.status !== 0) throw new Error('Aggiornamento tramite npm non riuscito.')
+  console.log('Aggiornamento completato.')
+}
+
 /** Legge una opzione con valore dalla riga di comando. */
 function valoreOpzione(argomenti, nome) {
   const indice = argomenti.indexOf(nome)
@@ -106,6 +135,10 @@ function valoreOpzione(argomenti, nome) {
 const argomenti = process.argv.slice(2)
 if (argomenti.includes('-h') || argomenti.includes('--help')) {
   mostraAiuto()
+  process.exit(0)
+}
+if (argomenti.includes('-v') || argomenti.includes('--version')) {
+  console.log(versione)
   process.exit(0)
 }
 
@@ -123,13 +156,17 @@ if (!['all', 'opencode', 'claude'].includes(target)) {
 }
 
 try {
-  if (target === 'all' || target === 'opencode') {
-    installaOpencode(valoreOpzione(argomenti, '--opencode-dir') || cartellaConfigOpencode())
-  }
-  if (target === 'all' || target === 'claude') {
-    installaClaude(valoreOpzione(argomenti, '--claude-source') || sorgenteClaudePredefinita)
+  if (comando === 'update') {
+    aggiorna(argomenti.slice(1))
+  } else {
+    if (target === 'all' || target === 'opencode') {
+      installaOpencode(valoreOpzione(argomenti, '--opencode-dir') || cartellaConfigOpencode())
+    }
+    if (target === 'all' || target === 'claude') {
+      installaClaude(valoreOpzione(argomenti, '--claude-source') || sorgenteClaudePredefinita)
+    }
   }
 } catch (errore) {
-  console.error(`Errore installazione: ${errore.message}`)
+  console.error(`Errore ${comando}: ${errore.message}`)
   process.exit(1)
 }

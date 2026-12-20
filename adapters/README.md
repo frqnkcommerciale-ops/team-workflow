@@ -12,6 +12,8 @@ Se preferisci evitare il registro npm, usa `npx github:frqnkcommerciale-ops/team
 
 Opzioni: `--target opencode|claude`, `--opencode-dir <cartella>`, `--claude-source <owner/repo>`.
 
+Per aggiornare all'ultima versione pubblicata su npm: `npx team-workflow update`.
+
 ## Claude CLI
 
 Per configurare il marketplace a mano:
