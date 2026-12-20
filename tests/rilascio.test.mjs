@@ -97,5 +97,5 @@ test('README e changelog presentano prodotto, installazione e versione', () => {
   const changelog = leggi('CHANGELOG.md')
   const versione = JSON.parse(leggi('package.json')).version.replaceAll('.', '\\.')
   assert.match(changelog, new RegExp(`## \\[${versione}\\] - \\d{4}-\\d{2}-\\d{2}`))
-  assert.match(changelog, /Rimossa documentazione superflua e polishing di quella esistente\./)
+  assert.match(changelog, /Rimossa documentazione superflua e rifinita quella esistente\./)
 })
