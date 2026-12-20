@@ -34,7 +34,6 @@ const fileObbligatori = [
   '.github/workflows/pubblica-npm.yml',
   '.github/workflows/verifica.yml',
   'bin/team-workflow.mjs',
-  'docs/release.md',
   'scripts/rilascia.ps1',
   'scripts/sincronizza-adattatori.mjs',
   'core/README.md',

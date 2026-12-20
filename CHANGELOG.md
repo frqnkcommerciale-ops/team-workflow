@@ -5,11 +5,7 @@ Le novità utili per chi usa Team Workflow. Il formato segue [Keep a Changelog](
 ## [Non rilasciato]
 
 ### Modificato
-- Il plugin richiede Node.js 22 o superiore.
-
-### Rimosso
-- L'installer non esegue più la pulizia automatica delle configurazioni legacy di OpenCode. Ora gestisce solo i file del plugin.
-- Il vecchio nome del progetto non compare più nella documentazione pubblica.
+- Rimossa documentazione superflua e polishing di quella esistente.
 
 ## [0.1.0] - 2026-12-19
 

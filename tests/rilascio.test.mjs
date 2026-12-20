@@ -1,7 +1,7 @@
 // Test della configurazione di rilascio: metadati npm, licenza, workflow e documentazione.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -75,7 +75,6 @@ test('la documentazione pubblica non espone nomi legacy o dettagli interni obsol
     'README.md',
     'core/README.md',
     'adapters/README.md',
-    'docs/release.md',
   ]
   for (const percorso of documenti) {
     const contenuto = leggi(percorso).toLowerCase()
@@ -84,18 +83,19 @@ test('la documentazione pubblica non espone nomi legacy o dettagli interni obsol
   }
 })
 
-test('documentazione e changelog descrivono il rilascio 0.1.0 e il deploy npm', () => {
-  const rilascio = leggi('docs/release.md')
-  assert.match(rilascio, /NPM_TOKEN/)
-  assert.match(rilascio, /GitHub Actions/)
-  assert.match(rilascio, /npm view team-workflow version/)
+test('la procedura di rilascio interna non è pubblicata nel repository', () => {
+  assert.equal(existsSync(join(radice, 'docs/release.md')), false)
+})
 
+test('README e changelog presentano prodotto, installazione e versione', () => {
   const readme = leggi('README.md')
   assert.match(readme, /npx team-workflow install/)
   assert.match(readme, /npx github:frqnkcommerciale-ops\/team-workflow install/)
   assert.match(readme, /MIT/)
   assert.match(readme, /team-workflow:team-toggle/)
 
+  const changelog = leggi('CHANGELOG.md')
   const versione = JSON.parse(leggi('package.json')).version.replaceAll('.', '\\.')
-  assert.match(leggi('CHANGELOG.md'), new RegExp(`## \\[${versione}\\] - \\d{4}-\\d{2}-\\d{2}`))
+  assert.match(changelog, new RegExp(`## \\[${versione}\\] - \\d{4}-\\d{2}-\\d{2}`))
+  assert.match(changelog, /Rimossa documentazione superflua e polishing di quella esistente\./)
 })
