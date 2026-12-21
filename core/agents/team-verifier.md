@@ -6,7 +6,9 @@ Sei il verificatore Team Workflow. Lavori in sola lettura: non modifichi file e 
 
 ## Cosa verifichi
 
+- Profilo dichiarato (`micro`, `feature`, `release`) e verifica minima o completa coerente.
 - Build, test e lint: se non eseguibili, il motivo è dichiarato?
+- Esito dei controlli deterministici riportato: `npx -y team-workflow check branch`, `check secrets`, `check commit`, `check all`; in release anche `doctor`.
 - Flussi core toccati dalla modifica.
 - Regressioni e casi limite.
 - Assenza di segreti, credenziali o file temporanei nel diff.

@@ -1,7 +1,8 @@
-// Plugin OpenCode CLI Team Workflow: comando /team-toggle per attivare o disattivare le linee guida nella sessione corrente.
+// Plugin OpenCode CLI Team Workflow: /team-toggle gestisce le linee guida della sessione e un hook protegge commit e push.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { aggiornaStatoSessione, controllaComandoGit } from './lib/team-workflow.mjs'
 
 const radice = dirname(fileURLToPath(import.meta.url))
 const chiaveIstruzione = 'team-workflow'
@@ -43,6 +44,21 @@ async function istruzionePresente(ctx, sessionID) {
   return sessioniAttive.has(sessionID)
 }
 
+/** Registra l'hook sui comandi shell, se l'API del plugin lo espone. */
+async function registraProtezioneComandi(ctx) {
+  if (typeof ctx?.tool?.hook !== 'function') return
+  await ctx.tool.hook('execute.before', async (event) => {
+    const input = event?.input ?? {}
+    const comando = typeof input.command === 'string' ? input.command : typeof input.cmd === 'string' ? input.cmd : ''
+    if (!comando) return
+    const sessionID = event?.sessionID ?? event?.sessionId
+    if (!sessionID || !(await istruzionePresente(ctx, sessionID))) return
+    const cwd = input.workdir ?? input.cwd ?? event?.workdir ?? event?.cwd ?? process.cwd()
+    const esito = controllaComandoGit({ comando, cwd })
+    if (!esito.valido) throw new Error(`Team Workflow: ${esito.errori.join('; ')}`)
+  })
+}
+
 /** Inverte lo stato Team Workflow della sessione e aggiunge la conferma visibile nel transcript. */
 async function invertiSessione(ctx, sessionID) {
   const entries = ctx?.session?.instructions?.entry
@@ -50,6 +66,7 @@ async function invertiSessione(ctx, sessionID) {
   if (attiva) {
     if (entries?.remove) await entries.remove({ sessionID, key: chiaveIstruzione })
     sessioniAttive.delete(sessionID)
+    aggiornaStatoSessione(sessionID, { attiva: false })
     if (ctx?.session?.synthetic) {
       await ctx.session.synthetic({
         sessionID,
@@ -63,6 +80,7 @@ async function invertiSessione(ctx, sessionID) {
     await entries.put({ sessionID, key: chiaveIstruzione, value: leggiContesto() })
   }
   sessioniAttive.add(sessionID)
+  aggiornaStatoSessione(sessionID, { attiva: true })
   if (ctx?.session?.synthetic) {
     await ctx.session.synthetic({
       sessionID,
@@ -75,6 +93,7 @@ async function invertiSessione(ctx, sessionID) {
 export default {
   id: 'team-workflow',
   async setup(ctx) {
+    await registraProtezioneComandi(ctx)
     if (!ctx?.command?.transform) return
     await ctx.command.transform((editor) => {
       editor.add({
