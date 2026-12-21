@@ -54,6 +54,15 @@ function fileAttesi(target) {
   }
   mappa.set(`adapters/${target}/rules/GUIDELINES.md`, leggi('core/rules/GUIDELINES.md'))
   mappa.set(`adapters/${target}/rules/commit-convention.md`, leggi('core/rules/commit-convention.md'))
+  // Il modulo condiviso dei controlli viene copiato in entrambi gli adattatori.
+  if (target === 'claude') {
+    mappa.set('adapters/claude/lib/team-workflow.mjs', leggi('core/lib/team-workflow.mjs'))
+  } else {
+    mappa.set(
+      'adapters/opencode/plugin/team-workflow/lib/team-workflow.mjs',
+      leggi('core/lib/team-workflow.mjs'),
+    )
+  }
   if (target === 'opencode') {
     // Il plugin OpenCode legge le regole dalla propria cartella dentro plugins/.
     mappa.set(
@@ -108,8 +117,8 @@ for (const target of ['claude', 'opencode']) {
     }
     const cartelleGenerate =
       target === 'opencode'
-        ? ['skills', 'commands', 'agents', 'rules', 'plugin/team-workflow/rules']
-        : ['skills', 'commands', 'agents', 'rules']
+        ? ['skills', 'commands', 'agents', 'rules', 'lib', 'plugin/team-workflow/rules', 'plugin/team-workflow/lib']
+        : ['skills', 'commands', 'agents', 'rules', 'lib']
     const generati = cartelleGenerate.flatMap((cartella) => elencaFile(`adapters/${target}/${cartella}`))
     for (const percorso of generati) {
       if (!attesi.has(percorso)) {
@@ -118,14 +127,16 @@ for (const target of ['claude', 'opencode']) {
       }
     }
   } else {
-    for (const cartella of ['skills', 'commands', 'agents', 'rules']) {
+    for (const cartella of ['skills', 'commands', 'agents', 'rules', 'lib']) {
       rmSync(join(radice, 'adapters', target, cartella), { recursive: true, force: true })
     }
     if (target === 'opencode') {
-      rmSync(join(radice, 'adapters', 'opencode', 'plugin', 'team-workflow', 'rules'), {
-        recursive: true,
-        force: true,
-      })
+      for (const cartella of ['rules', 'lib']) {
+        rmSync(join(radice, 'adapters', 'opencode', 'plugin', 'team-workflow', cartella), {
+          recursive: true,
+          force: true,
+        })
+      }
     }
     for (const [percorso, contenuto] of attesi) {
       const assoluto = join(radice, percorso)

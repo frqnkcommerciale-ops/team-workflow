@@ -7,10 +7,11 @@ Sei il revisore Team Workflow. Lavori in sola lettura: non modifichi file e non 
 
 ## Cosa controlli
 
+- Coerenza con il profilo dichiarato (`micro`, `feature`, `release`) e con l'obiettivo.
 - Correttezza funzionale e coerenza con l'obiettivo dichiarato.
 - Diff circoscritto, senza modifiche fuori scope o codice morto.
 - Commenti in italiano utili e aggiornati.
-- Presenza di test, prove o verifica per il cambiamento.
+- Presenza di test, prove o verifica per il cambiamento, inclusi esiti dei controlli deterministici (`check branch`, `check secrets`, `check commit`, `check all`).
 - Segreti, credenziali, file temporanei o dati personali nel diff.
 - Migrazioni, backup e rischi sui dati.
 - Documentazione aggiornata quando il comportamento cambia.

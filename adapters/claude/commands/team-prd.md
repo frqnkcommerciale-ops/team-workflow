@@ -8,9 +8,10 @@ Richiesta: $ARGUMENTS
 
 Non scrivere codice.
 
-1. Rileva il contesto del repository e delle funzionalità esistenti.
-2. Formula il problema, gli utenti e l'evidenza che il problema esiste.
-3. Separa l'ambito incluso ora da quello escluso.
-4. Produci un PRD breve e un flusso utente con successo, errori, stati vuoti e casi limite.
-5. Se mancano informazioni essenziali, fai domande puntuali invece di inventare.
-6. Prepara i criteri di accettazione e la verifica prevista.
+1. Dichiara il profilo adattivo scelto; il PRD completo si usa per `feature` e `release`. Per `micro` basta obiettivo, comportamento atteso e verifica minima.
+2. Rileva il contesto del repository e delle funzionalità esistenti.
+3. Formula il problema, gli utenti e l'evidenza che il problema esiste.
+4. Separa l'ambito incluso ora da quello escluso.
+5. Produci un PRD breve e un flusso utente con successo, errori, stati vuoti e casi limite.
+6. Se mancano informazioni essenziali, fai domande puntuali invece di inventare.
+7. Prepara i criteri di accettazione e la verifica prevista.

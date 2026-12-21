@@ -5,6 +5,13 @@ import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import {
+  controllaBranch,
+  controllaSegretiStaged,
+  dottore,
+  leggeContesto,
+  validaCommit,
+} from '../core/lib/team-workflow.mjs'
 
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const origineOpencode = join(radice, 'adapters', 'opencode')
@@ -18,12 +25,20 @@ function mostraAiuto() {
 Uso:
   npx team-workflow install
   npx team-workflow update
+  npx team-workflow check commit "<messaggio>"
+  npx team-workflow check branch
+  npx team-workflow check secrets
+  npx team-workflow check all [--message "<messaggio>"]
+  npx team-workflow context [--refresh]
+  npx team-workflow doctor [--opencode-dir <cartella>]
   npx github:frqnkcommerciale-ops/team-workflow install
 
 Opzioni:
   --target <all|opencode|claude>  CLI da installare (predefinito: all)
   --opencode-dir <cartella>       Cartella configurazione OpenCode (predefinita: ~/.config/opencode)
   --claude-source <repo>          Sorgente marketplace Claude (predefinita: ${sorgenteClaudePredefinita})
+  --message <messaggio>           Messaggio commit per check all
+  --refresh                       Rigenera la cache di context
   -v, --version                   Mostra la versione di Team Workflow
   -h, --help                      Mostra questo aiuto
 `)
@@ -132,6 +147,69 @@ function valoreOpzione(argomenti, nome) {
   return valore
 }
 
+/** Esegue le verifiche determinate richieste dal sottocomando check. */
+function eseguiCheck(argomenti) {
+  const sotto = argomenti[1]
+  if (!['commit', 'branch', 'secrets', 'all'].includes(sotto)) {
+    console.error(`Sottocomando check non riconosciuto: ${sotto ?? '(nessuno)'}`)
+    process.exit(1)
+  }
+  const cwd = process.cwd()
+
+  if (sotto === 'commit') {
+    const messaggio = argomenti[2]
+    if (messaggio === undefined) {
+      console.error('Messaggio di commit mancante.')
+      process.exit(1)
+    }
+    const esito = validaCommit(messaggio)
+    for (const errore of esito.errori) console.error(errore)
+    if (esito.valido) console.log('Commit valido.')
+    process.exit(esito.valido ? 0 : 1)
+  }
+
+  if (sotto === 'branch') {
+    const esito = controllaBranch(cwd)
+    for (const errore of esito.errori) console.error(errore)
+    if (esito.valido) console.log(`Branch valido: ${esito.branch}`)
+    process.exit(esito.valido ? 0 : 1)
+  }
+
+  if (sotto === 'secrets') {
+    const esito = controllaSegretiStaged(cwd)
+    for (const problema of esito.problemi) console.error(problema)
+    if (esito.valido) console.log('Nessun segreto rilevato nello stage.')
+    process.exit(esito.valido ? 0 : 1)
+  }
+
+  let valido = true
+  const branch = controllaBranch(cwd)
+  if (!branch.valido) {
+    valido = false
+    for (const errore of branch.errori) console.error(`Branch: ${errore}`)
+  } else {
+    console.log(`Branch valido: ${branch.branch}`)
+  }
+  const secrets = controllaSegretiStaged(cwd)
+  if (!secrets.valido) {
+    valido = false
+    for (const problema of secrets.problemi) console.error(`Segreti: ${problema}`)
+  } else {
+    console.log('Nessun segreto rilevato nello stage.')
+  }
+  const messaggio = valoreOpzione(argomenti, '--message')
+  if (messaggio !== undefined) {
+    const commit = validaCommit(messaggio)
+    if (!commit.valido) {
+      valido = false
+      for (const errore of commit.errori) console.error(`Commit: ${errore}`)
+    } else {
+      console.log('Commit valido.')
+    }
+  }
+  process.exit(valido ? 0 : 1)
+}
+
 const argomenti = process.argv.slice(2)
 if (argomenti.includes('-h') || argomenti.includes('--help')) {
   mostraAiuto()
@@ -143,9 +221,30 @@ if (argomenti.includes('-v') || argomenti.includes('--version')) {
 }
 
 const comando = argomenti[0] && !argomenti[0].startsWith('-') ? argomenti[0] : 'install'
-if (!['install', 'update'].includes(comando)) {
+if (!['install', 'update', 'check', 'context', 'doctor'].includes(comando)) {
   console.error(`Comando non riconosciuto: ${comando}`)
   mostraAiuto()
+  process.exit(1)
+}
+
+try {
+  if (comando === 'check') {
+    eseguiCheck(argomenti)
+  }
+  if (comando === 'context') {
+    const contesto = leggeContesto(process.cwd(), { aggiorna: argomenti.includes('--refresh') })
+    console.log(JSON.stringify(contesto, null, 2))
+    process.exit(0)
+  }
+  if (comando === 'doctor') {
+    const cartellaOpencode = valoreOpzione(argomenti, '--opencode-dir') || cartellaConfigOpencode()
+    const esito = dottore({ cartellaOpencode })
+    for (const problema of esito.problemi) console.error(problema)
+    console.log(`Doctor: ${esito.valido ? 'installazione valida' : 'problemi rilevati'} (${esito.controllati} controlli)`)
+    process.exit(esito.valido ? 0 : 1)
+  }
+} catch (errore) {
+  console.error(`Errore ${comando}: ${errore.message}`)
   process.exit(1)
 }
 

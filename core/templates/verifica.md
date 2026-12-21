@@ -2,6 +2,11 @@
 
 Compila questo documento prima di dichiarare conclusa un'attività.
 
+## Profilo
+
+- Profilo scelto (`micro`, `feature` o `release`):
+- Motivazione:
+
 ## Controlli automatici
 
 | Controllo | Comando | Esito |
@@ -9,6 +14,11 @@ Compila questo documento prima di dichiarare conclusa un'attività.
 | Build |  |  |
 | Test |  |  |
 | Lint |  |  |
+| Check branch | `npx -y team-workflow check branch` |  |
+| Check segreti | `npx -y team-workflow check secrets` |  |
+| Check commit | `npx -y team-workflow check commit "<messaggio>"` |  |
+| Check complessivo | `npx -y team-workflow check all --message "<messaggio>"` |  |
+| Doctor (consigliato in release) | `npx -y team-workflow doctor` |  |
 
 ## Flussi core
 
@@ -31,8 +41,8 @@ Compila questo documento prima di dichiarare conclusa un'attività.
 ## Documentazione
 
 - [ ] PRD, flusso utente o documentazione aggiornati se necessario.
-- [ ] Decisioni importanti registrate in `docs/decision-log.md`.
-- [ ] Lezioni riutilizzabili registrate in `docs/learning-log.md`.
+- [ ] Decisioni non ovvie registrate nel decision-log, se richiesto.
+- [ ] Lezioni riutilizzabili registrate nel learning-log a fine feature o release, se richiesto.
 
 ## Prova manuale
 

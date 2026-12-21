@@ -2,6 +2,21 @@
 
 Le novità utili per chi usa Team Workflow. Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e le versioni seguono [Semantic Versioning](https://semver.org/lang/it/).
 
+## [0.4.0] - 2026-12-21
+
+### Aggiunto
+- Profili adattivi `micro`, `feature` e `release`: il processo scala con il rischio e nel dubbio si sceglie il profilo più alto.
+- Comandi CLI `check branch`, `check secrets`, `check commit`, `check all`, `context` e `doctor`.
+- Controllo deterministico di commit Conventional, branch dedicato, segreti in stage e push diretti su `main`/`master`; li bloccano anche gli hook di Claude CLI e OpenCode CLI a sessione attiva.
+- Cache locale del contesto del progetto fuori dal repository e comando `/team-check`.
+- Hook `PreToolUse` per Claude CLI e protezione dei comandi shell nel plugin OpenCode.
+- Stato sessione ed evidenze disponibili per plugin e hook fuori dal repository.
+
+### Modificato
+- Linee guida globali ridotte ai principi vincolanti; il dettaglio operativo resta nella skill `team-workflow`, caricata per profilo.
+- Collegati i template opzionali `decision-log` e `learning-log` alle fasi di chiusura.
+- Documentazione aggiornata con profili, controlli deterministici e nuovi comandi.
+
 ## [0.3.0] - 2026-12-20
 
 ### Aggiunto
